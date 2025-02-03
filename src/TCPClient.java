@@ -25,19 +25,6 @@ public class TCPClient {
                 String incoming = inputStream.readUTF();
                 System.out.println(incoming);
             }
-//            String message = "sup";
-//            dataOutputStream.writeUTF(message);
-//            System.out.println("Message sent");
-//
-//            String modifiedString = inputStream.readUTF();
-//            System.out.println(modifiedString);
-
-//            int number = 42;
-//            dataOutputStream.writeInt(number);
-//            System.out.println("int sent");
-//
-//            int modifiedInt = inputStream.readInt();
-//            System.out.println(modifiedInt);
 
         } catch (IOException e) {
             throw new RuntimeException(e);

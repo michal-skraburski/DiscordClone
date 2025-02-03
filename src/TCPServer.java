@@ -3,6 +3,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Scanner;
 
 public class TCPServer {
     public static void main(String[] args) {
@@ -17,26 +18,18 @@ public class TCPServer {
 
                     DataInputStream dataInputStream = new DataInputStream(clientSocket.getInputStream());
                     DataOutputStream dataOutputStream = new DataOutputStream(clientSocket.getOutputStream());
+                    Scanner scanner = new Scanner(System.in);
 
                     while (true) {
                         String receivedMessage = dataInputStream.readUTF();
                         System.out.println("Received message: " + receivedMessage);
 
-                        String modifiedString = receivedMessage.toUpperCase();
-
-                        dataOutputStream.writeUTF(modifiedString);
-                        System.out.println("Message modified: " + modifiedString);
+                        System.out.print("Your message: ");
+                        String outgoing = scanner.nextLine();
+                        dataOutputStream.writeUTF(outgoing);
 
                     }
 
-
-
-//                    int receivedInt = dataInputStream.readInt();
-//                    System.out.println("Received int: " + receivedInt);
-//
-//                    int modifiedInt = receivedInt * 2;
-//                    dataOutputStream.writeInt(modifiedInt);
-//                    System.out.println("Message modified: " + modifiedInt);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
