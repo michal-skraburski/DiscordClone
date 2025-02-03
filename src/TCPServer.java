@@ -1,8 +1,7 @@
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 public class TCPServer {
@@ -16,17 +15,19 @@ public class TCPServer {
                 try (Socket clientSocket = serverSocket.accept()) {
                     System.out.println("New client connected");
 
-                    DataInputStream dataInputStream = new DataInputStream(clientSocket.getInputStream());
-                    DataOutputStream dataOutputStream = new DataOutputStream(clientSocket.getOutputStream());
+                    BufferedReader input = new BufferedReader(
+                            new InputStreamReader(clientSocket.getInputStream(), StandardCharsets.UTF_8)); // changed
+                    OutputStream output = clientSocket.getOutputStream();
                     Scanner scanner = new Scanner(System.in);
 
                     while (true) {
-                        String receivedMessage = dataInputStream.readUTF();
+
+                        String receivedMessage = input.readLine();
                         System.out.println("Received message: " + receivedMessage);
 
                         System.out.print("Your message: ");
                         String outgoing = scanner.nextLine();
-                        dataOutputStream.writeUTF(outgoing);
+                        output.write(outgoing.getBytes(StandardCharsets.UTF_8));
 
                     }
 
