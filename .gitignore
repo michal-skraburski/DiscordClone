@@ -5,6 +5,8 @@ out/
 
 ## Custom
 /build
+/target
+/logs
 
 ### Eclipse ###
 .apt_generated

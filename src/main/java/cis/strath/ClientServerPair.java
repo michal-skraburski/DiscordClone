@@ -6,9 +6,12 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ClientServerPair {
 
+    private static final Logger LOGGER = LogManager.getLogger(ClientServerPair.class);
     Socket s;
     static ServerSocket serverSocket;
     static InetSocketAddress socketAddress = new InetSocketAddress("localhost", 12347);
@@ -33,8 +36,7 @@ public class ClientServerPair {
         try {
             ServerSocket newServerSocket = new ServerSocket(socketAddress.getPort());
             serverSocket = newServerSocket;
-            // TODO: ADD A LOGGER
-            System.out.println("Server started on port " + socketAddress.getPort());
+            LOGGER.info("Server started on port " + socketAddress.getPort());
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -51,15 +53,14 @@ public class ClientServerPair {
 
         while (mainLoop) {
             try {
-
                 if (serverSocket != null) {
                     s = serverSocket.accept();
                     isServer = true;
-                    System.out.println("Connected new client " + s.getRemoteSocketAddress());
+                    LOGGER.info("Connected new client " + s.getRemoteSocketAddress());
                 } else {
                     s = makeSocket();
                     isServer = false;
-                    System.out.println("Connected to server " + s.getRemoteSocketAddress());
+                    LOGGER.info("Connected to server " + s.getRemoteSocketAddress());
                 }
 
                 input = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
@@ -76,7 +77,7 @@ public class ClientServerPair {
                     System.out.println("Awaiting input...");
                     String receivedMessage = input.readLine();
                     if (receivedMessage == null) {
-                        System.out.println("Client disconnected: Broken Pipe");
+                        LOGGER.warn("Client disconnected: Broken Pipe");
                         s.close();
                         if (serverSocket == null) // isClient
                             mainLoop = false;
@@ -84,20 +85,22 @@ public class ClientServerPair {
                     }
                     System.out.println("Message recieved: " + receivedMessage);
                 }
-                System.out.println("Exiting socket loop");
+                LOGGER.info("Exiting socket loop");
                 s.close();
             } catch (IOException e) {
-                e.printStackTrace();
+                System.out.println("Error: " + e.getMessage());
+                LOGGER.error(e);
             }
         }
-
         try {
             s.close();
             scanner.close();
         } catch (Exception e) {
-            e.printStackTrace();
-        }
 
+            System.out.println("Error: " + e.getMessage());
+            LOGGER.error(e);
+
+        }
     }
 
     public static void main(String[] args) {
