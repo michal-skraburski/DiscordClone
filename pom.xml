@@ -20,30 +20,42 @@
       <version>3.8.1</version>
       <scope>test</scope>
     </dependency>
-
-<dependency>
-    <groupId>org.apache.logging.log4j</groupId>
-    <artifactId>log4j-api</artifactId>
-    <version>2.24.3</version>
-</dependency>
-<dependency>
-    <groupId>org.apache.logging.log4j</groupId>
-    <artifactId>log4j-core</artifactId>
-    <version>2.24.3</version>
-</dependency>
+    <dependency>
+        <groupId>org.apache.logging.log4j</groupId>
+        <artifactId>log4j-api</artifactId>
+        <version>2.24.3</version>  <!-- Latest version as of 09/02/25 -->
+    </dependency>
+    <dependency>
+        <groupId>org.apache.logging.log4j</groupId>
+        <artifactId>log4j-core</artifactId>
+        <version>2.24.3</version> <!-- Latest version as of 09/02/25 -->
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>21.0.6</version> <!-- LTS version -->
+    </dependency>
   </dependencies>
 
   <build>
     <plugins>
-      <!-- Add the Codehaus Mojo Exec Plugin -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>3.5.0</version> <!-- Latest version as of October 2023 -->
+        <version>3.5.0</version> <!-- Latest version as of 09/02/25 -->
         <configuration>
-          <mainClass>cis.strath.ClientServerPair</mainClass> <!-- Replace with your main class -->
+          <mainClass>cis.strath.ClientServerPair</mainClass> 
         </configuration>
       </plugin>
+
+    <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>0.0.8</version>
+        <configuration>
+          <mainClass>HelloFX</mainClass> <!-- Replace this with a JavaFX class -->
+        </configuration>
+    </plugin>
     </plugins>
   </build>
 </project>
