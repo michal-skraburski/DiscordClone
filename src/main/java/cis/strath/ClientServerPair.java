@@ -1,4 +1,4 @@
-package main.java.cis.strath;
+package cis.strath;
 
 import java.io.*;
 import java.net.InetSocketAddress;

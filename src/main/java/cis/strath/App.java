@@ -1,4 +1,4 @@
-package main.java.cis.strath;
+package cis.strath;
 
 /**
  * Hello world!

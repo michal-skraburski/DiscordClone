@@ -1,4 +1,4 @@
-package test.java.cis.strath;
+package cis.strath;
 
 import junit.framework.Test;
 import junit.framework.TestCase;
