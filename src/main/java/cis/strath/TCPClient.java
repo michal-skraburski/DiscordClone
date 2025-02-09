@@ -1,3 +1,5 @@
+package main.java.cis.strath;
+
 import java.io.*;
 import java.net.Socket;
 import java.net.UnknownHostException;
@@ -23,7 +25,7 @@ public class TCPClient {
                 output.write(outgoing.getBytes(StandardCharsets.UTF_8));
 
                 String receivedMessage = input.readLine();
-                System.out.println(receivedMessage);
+                System.out.println("Message recieved: " + receivedMessage);
             }
 
         } catch (IOException e) {

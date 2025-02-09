@@ -1,3 +1,5 @@
+package main.java.cis.strath;
+
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -26,7 +28,7 @@ public class TCPServer {
                         System.out.println("Received message: " + receivedMessage);
 
                         System.out.print("Your message: ");
-                        String outgoing = scanner.nextLine() + '\n';
+                        String outgoing = scanner.nextLine();
                         output.write(outgoing.getBytes(StandardCharsets.UTF_8));
 
                     }

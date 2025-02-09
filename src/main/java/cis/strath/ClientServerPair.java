@@ -1,3 +1,5 @@
+package main.java.cis.strath;
+
 import java.io.*;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
