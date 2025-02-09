@@ -26,7 +26,7 @@ public class TCPServer {
                         System.out.println("Received message: " + receivedMessage);
 
                         System.out.print("Your message: ");
-                        String outgoing = scanner.nextLine();
+                        String outgoing = scanner.nextLine() + '\n';
                         output.write(outgoing.getBytes(StandardCharsets.UTF_8));
 
                     }
