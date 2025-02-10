@@ -8,7 +8,7 @@ xmlns="https://logging.apache.org/xml/ns"
     <Properties>
       <Property name="APP_LOG_ROOT">./logs/</Property>
       <!-- Logging pattern, {DATE} {LEVEL} {LOGGER NAME} {PADDING} {LINE.N} {MSG} {SEP}-->
-      <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss} %-5p %c{1}:%L - %m%n</Property>
+      <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH.mm.ss} %-5p %c{1}:%L - %m%n</Property>
     </Properties>
     <Appenders>
     <Console name="stdout" target="SYSTEM_OUT">
@@ -17,7 +17,7 @@ xmlns="https://logging.apache.org/xml/ns"
 
     <RollingFile name="fileLogger"
 
-			filePattern="${APP_LOG_ROOT}/app-%d{yyyy-MM-dd HH:mm:ss}-%i.log">
+			filePattern="${APP_LOG_ROOT}app-%d{yyyy-MM-dd HH.mm.ss}-%i.log">
       <PatternLayout pattern="${LOG_PATTERN}"/>
 			<Policies>
 				<TimeBasedTriggeringPolicy interval="1" modulate="true" />
