@@ -6,11 +6,12 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
-import cis.strath.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ClientServerPair {
 
-    private static final Logger LOGGER = new Logger();
+    private static final Logger LOGGER = LogManager.getLogger(ClientServerPair.class);
     Socket s;
     static ServerSocket serverSocket;
     static InetSocketAddress socketAddress = new InetSocketAddress("localhost", 12347);
