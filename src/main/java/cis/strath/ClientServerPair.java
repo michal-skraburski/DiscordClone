@@ -14,13 +14,14 @@ public class ClientServerPair {
     private static final Logger LOGGER = LogManager.getLogger(ClientServerPair.class);
     Socket s;
     static ServerSocket serverSocket;
-    static InetSocketAddress socketAddress = new InetSocketAddress("localhost", 12347);
+    static InetSocketAddress socketAddress = new InetSocketAddress("localhost", 12935);
 
     private static Socket makeSocket() throws IOException {
         return new Socket("localhost", socketAddress.getPort());
     }
 
     private static boolean isServerBound(InetSocketAddress socketAddress) {
+
         Socket socket;
         try {
             socket = new Socket(socketAddress.getAddress(), socketAddress.getPort());
@@ -38,6 +39,7 @@ public class ClientServerPair {
             serverSocket = newServerSocket;
             LOGGER.info("Server started on port " + socketAddress.getPort());
         } catch (IOException e) {
+
             e.printStackTrace();
         }
         return;
