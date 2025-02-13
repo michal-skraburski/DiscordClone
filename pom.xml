@@ -44,7 +44,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version> <!-- Latest version as of 09/02/25 -->
         <configuration>
-          <mainClass>cis.strath.ClientServerPair</mainClass> 
+          <mainClass>cis.strath.NIOFactory</mainClass> 
         </configuration>
       </plugin>
 

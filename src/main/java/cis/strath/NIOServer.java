@@ -11,28 +11,17 @@ import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Set;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class NIOCNS {
-    private static Logger LOGGER = LogManager.getLogger(NIOCNS.class);
+public class NIOServer {
+    private static Logger LOGGER = LogManager.getLogger(NIOServer.class);
     private static InetSocketAddress socketAddress = new InetSocketAddress("localhost", 12935);
     private static ServerSocketChannel ssc;
-
-    private static boolean isServerBound(InetSocketAddress socketAddress) {
-        Socket socket;
-        try {
-            socket = new Socket(socketAddress.getAddress(), socketAddress.getPort());
-            socket.close();
-            return true;
-        } catch (IOException e) {
-        }
-
-        return false;
-    }
 
     private static void startServer() {
         try {
@@ -46,10 +35,9 @@ public class NIOCNS {
         return;
     }
 
-    public NIOCNS(boolean isServer) {
-        if (isServer) {
-            startServer();
-        }
+    public NIOServer() {
+        startServer();
+
         try {
             Selector selector = Selector.open();
             ssc.register(selector, SelectionKey.OP_ACCEPT);
@@ -92,7 +80,7 @@ public class NIOCNS {
                             buffer.get(recievedBytes);
 
                             LOGGER.info("Recieved byte length: " + recievedBytes.length);
-                            LOGGER.info("Recieved message: " + recievedBytes.toString());
+                            LOGGER.info("Recieved message: " + new String(recievedBytes, StandardCharsets.UTF_8));
                             key.interestOpsOr(SelectionKey.OP_WRITE);
                         } catch (SocketException e) {
                             LOGGER.error(e);
@@ -115,11 +103,4 @@ public class NIOCNS {
         }
 
     }
-
-    public static void main(String[] args) {
-        if (!isServerBound(NIOCNS.socketAddress)) {
-            new NIOCNS(true);
-        }
-    }
-
 }
