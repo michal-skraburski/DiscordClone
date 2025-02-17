@@ -10,6 +10,7 @@ public class ConsoleInputExample {
             System.out.println("Type a command and press Enter (type 'exit' to quit):");
 
             while (true) {
+
                 if (consoleReader.ready()) {
                     String input = consoleReader.readLine();
                     if ("exit".equalsIgnoreCase(input)) {

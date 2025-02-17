@@ -20,8 +20,8 @@ import org.apache.logging.log4j.Logger;
 
 public class NIOServer {
     private static Logger LOGGER = LogManager.getLogger(NIOServer.class);
-    private static InetSocketAddress socketAddress = new InetSocketAddress("localhost", 12935);
-    private static ServerSocketChannel ssc;
+    protected static InetSocketAddress socketAddress = new InetSocketAddress("localhost", 12935);
+    protected static ServerSocketChannel ssc;
 
     private static void startServer() {
         try {
@@ -92,7 +92,7 @@ public class NIOServer {
 
                     if (key.isWritable()) {
                         SocketChannel client = (SocketChannel) key.channel();
-                        client.write(ByteBuffer.wrap("ack".getBytes()));
+                        client.write(ByteBuffer.wrap("ack\n".getBytes()));
 
                         key.interestOps(key.interestOps() & ~SelectionKey.OP_WRITE);
                     }

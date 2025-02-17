@@ -75,17 +75,6 @@ public class ClientServerPair {
                         output.write(outgoing.getBytes(StandardCharsets.UTF_8));
                         output.flush();
                     }
-                    isServer = false;
-                    System.out.println("Awaiting input...");
-                    String receivedMessage = input.readLine();
-                    if (receivedMessage == null) {
-                        LOGGER.warn("Client disconnected: Broken Pipe");
-                        s.close();
-                        if (serverSocket == null) // isClient
-                            mainLoop = false;
-                        break;
-                    }
-                    System.out.println("Message recieved: " + receivedMessage);
                 }
                 LOGGER.info("Exiting socket loop");
                 s.close();
