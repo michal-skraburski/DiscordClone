@@ -2,15 +2,12 @@ package cis.strath;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
 import java.net.SocketException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Set;
@@ -32,7 +29,6 @@ public class NIOServer {
         } catch (IOException e) {
             LOGGER.error(e);
         }
-        return;
     }
 
     public NIOServer() {
@@ -41,6 +37,7 @@ public class NIOServer {
         try {
             Selector selector = Selector.open();
             ssc.register(selector, SelectionKey.OP_ACCEPT);
+
             while (true) {
                 int readyCount = selector.select();
                 if (readyCount < 1)
@@ -52,55 +49,65 @@ public class NIOServer {
                 while (it.hasNext()) {
                     SelectionKey key = it.next();
                     it.remove();
+
                     if (key.isAcceptable()) {
                         LOGGER.info("Accepting connection");
                         ServerSocketChannel server = (ServerSocketChannel) key.channel();
                         SocketChannel client = server.accept();
-
-                        client.configureBlocking(false);
-                        SelectionKey clientKey = client.register(selector, SelectionKey.OP_READ);
+                        if (client != null) {
+                            client.configureBlocking(false);
+                            client.register(selector, SelectionKey.OP_READ);
+                            LOGGER.info("New client connected: " + client.getRemoteAddress());
+                        }
                     }
 
                     if (key.isReadable()) {
-                        SocketChannel client = (SocketChannel) key.channel();
+                        SocketChannel sender = (SocketChannel) key.channel();
                         int BUFFER_SIZE = 1024;
                         ByteBuffer buffer = ByteBuffer.allocate(BUFFER_SIZE);
                         try {
-                            int bytesRead = client.read(buffer);
+                            int bytesRead = sender.read(buffer);
                             if (bytesRead == -1) {
-                                LOGGER.info("Connection closed");
+                                LOGGER.info("Connection closed: " + sender.getRemoteAddress());
                                 key.cancel();
-                                client.close();
+                                sender.close();
                                 continue;
                             }
 
                             buffer.flip();
+                            byte[] receivedBytes = new byte[buffer.remaining()];
+                            buffer.get(receivedBytes);
+                            String message = new String(receivedBytes, StandardCharsets.UTF_8);
+                            LOGGER.info("Received message: " + message);
 
-                            byte[] recievedBytes = new byte[buffer.remaining()];
-                            buffer.get(recievedBytes);
+                            // Broadcast the message to all other clients
+                            for (SelectionKey k : selector.keys()) {
+                                if (k.channel() instanceof SocketChannel) {
+                                    SocketChannel clientChannel = (SocketChannel) k.channel();
 
-                            LOGGER.info("Recieved byte length: " + recievedBytes.length);
-                            LOGGER.info("Recieved message: " + new String(recievedBytes, StandardCharsets.UTF_8));
-                            key.interestOpsOr(SelectionKey.OP_WRITE);
+                                    // Dont send to the sender
+                                    if (clientChannel.equals(sender)) {
+                                        continue;
+                                    }
+                                    try {
+                                        clientChannel.write(ByteBuffer.wrap(message.getBytes(StandardCharsets.UTF_8)));
+                                    } catch (IOException e) {
+                                        LOGGER.error("Error writing to client: " + e.getMessage());
+                                        k.cancel();
+                                        clientChannel.close();
+                                    }
+                                }
+                            }
                         } catch (SocketException e) {
                             LOGGER.error(e);
                             key.cancel();
-                            client.close();
-                            continue;
+                            sender.close();
                         }
-                    }
-
-                    if (key.isWritable()) {
-                        SocketChannel client = (SocketChannel) key.channel();
-                        client.write(ByteBuffer.wrap("ack\n".getBytes()));
-
-                        key.interestOps(key.interestOps() & ~SelectionKey.OP_WRITE);
                     }
                 }
             }
         } catch (IOException e) {
             LOGGER.error(e);
         }
-
     }
 }

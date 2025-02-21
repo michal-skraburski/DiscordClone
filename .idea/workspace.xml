@@ -4,19 +4,41 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="" />
+    <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/dbnavigator.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/NIOServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/NIOServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/TCPClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/TCPClient.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 1
-}]]></component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
   <component name="ProjectId" id="2sp6w4yfgdf2Q2k9TfUtqWJh7mp" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -25,9 +47,11 @@
   "keyToString": {
     "Maven.Discourse (exec:java).executor": "Run",
     "Maven.Discourse [clean,compile,exec:java].executor": "Run",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "stage1",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "javafx",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "/home/maikeru/dev/java/cs313-19",
     "node.js.detected.package.eslint": "true",
@@ -35,14 +59,114 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Project",
+    "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.0",
     "project.structure.side.proportion": "0.0",
     "settings.editor.selected.configurable": "preferences.lookFeel",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-  <component name="RunManager" selected="Maven.Discourse (Test)">
+  <component name="RunManager" selected="Application.Launcher2">
+    <configuration name="ClientServerPair" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.ClientServerPair" />
+      <module name="Discourse" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="cis.strath.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ClientServerPair2" type="Application" factoryName="Application">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.ClientServerPair" />
+      <module name="Discourse" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ClientServerPair3" type="Application" factoryName="Application">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.ClientServerPair" />
+      <module name="Discourse" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="HelloWorld" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.GUI.HelloWorld" />
+      <module name="Discourse" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="cis.strath.GUI.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="Launcher" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.GUI.Launcher" />
+      <module name="Discourse" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="cis.strath.GUI.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="Launcher2" type="Application" factoryName="Application">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.GUI.Launcher" />
+      <module name="Discourse" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="NIOFactory" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.NIOFactory" />
+      <module name="Discourse" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="cis.strath.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="NIOFactory2" type="Application" factoryName="Application">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.NIOFactory" />
+      <module name="Discourse" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="NIOFactory3" type="Application" factoryName="Application">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.NIOFactory" />
+      <module name="Discourse" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="TCPClient" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.TCPClient" />
+      <module name="Discourse" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="cis.strath.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration default="true" type="JetRunConfigurationType">
       <module name="client-server" />
       <method v="2">
@@ -55,10 +179,29 @@
       <method v="2" />
     </configuration>
     <list>
-      <item itemvalue="Maven.Discourse (Test)" />
-      <item itemvalue="Maven.Discourse (JavaFx:run)" />
+      <item itemvalue="Application.ClientServerPair2" />
+      <item itemvalue="Application.ClientServerPair3" />
+      <item itemvalue="Application.NIOFactory2" />
+      <item itemvalue="Application.NIOFactory3" />
+      <item itemvalue="Application.Launcher2" />
+      <item itemvalue="Application.HelloWorld" />
+      <item itemvalue="Application.Launcher" />
+      <item itemvalue="Application.NIOFactory" />
+      <item itemvalue="Application.ClientServerPair" />
+      <item itemvalue="Application.TCPClient" />
       <item itemvalue="Maven.Discourse (exec:java)" />
+      <item itemvalue="Maven.Discourse (JavaFx:run)" />
+      <item itemvalue="Maven.Discourse (Test)" />
     </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.Launcher" />
+        <item itemvalue="Application.NIOFactory" />
+        <item itemvalue="Application.ClientServerPair" />
+        <item itemvalue="Application.TCPClient" />
+        <item itemvalue="Application.HelloWorld" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
