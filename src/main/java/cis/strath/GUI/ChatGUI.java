@@ -129,8 +129,11 @@ public class ChatGUI extends Application {
             try {
                 String msg;
                 while ((msg = reader.readLine()) != null) {
-                    String incomingMessage = msg;
-                    Platform.runLater(() -> chatList.getItems().add(incomingMessage));
+                    String incomingMessage = msg.trim(); //trims whitespace
+
+                    if(!incomingMessage.isEmpty()){
+                        Platform.runLater(() -> chatList.getItems().add(incomingMessage));
+                    }
                 }
             } catch (IOException e) {
                 Platform.runLater(() -> showError("Connection lost: " + e.getMessage()));

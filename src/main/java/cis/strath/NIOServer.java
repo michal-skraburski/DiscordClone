@@ -10,6 +10,7 @@ import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 import org.apache.logging.log4j.LogManager;
@@ -58,6 +59,17 @@ public class NIOServer {
                             client.configureBlocking(false);
                             client.register(selector, SelectionKey.OP_READ);
                             LOGGER.info("New client connected: " + client.getRemoteAddress());
+
+                            // Auto-send chat history when a client connects
+                            List<String> storedMessages = MailStore.getChatHistory();
+                            if (!storedMessages.isEmpty()) {
+                                StringBuilder historyBuilder = new StringBuilder();
+                                for (String msg : storedMessages) {
+                                    historyBuilder.append(msg).append("\n");
+                                }
+                                client.write(ByteBuffer.wrap(historyBuilder.toString().getBytes(StandardCharsets.UTF_8)));
+                                LOGGER.info("[NIOServer] Sent chat history to client: " + client.getRemoteAddress());
+                            }
                         }
                     }
 
@@ -79,6 +91,9 @@ public class NIOServer {
                             buffer.get(receivedBytes);
                             String message = new String(receivedBytes, StandardCharsets.UTF_8);
                             LOGGER.info("Received message: " + message);
+
+                            //store the message globally
+                            MailStore.storeMessage(message);
 
                             // Broadcast the message to all other clients
                             for (SelectionKey k : selector.keys()) {
