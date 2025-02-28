@@ -7,6 +7,8 @@ import java.net.Socket;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import cis.strath.GUI.ChatGUI;
+
 public class NIOFactory { // Not really a factory
     private static InetSocketAddress socketAddress = new InetSocketAddress("localhost", 12935);
     private static boolean isServerBound = isServerBound(NIOFactory.socketAddress);
@@ -28,7 +30,7 @@ public class NIOFactory { // Not really a factory
         if (!isServerBound) {
             new NIOServer();
         } else {
-            new ClientServerPair();
+            new ChatGUI();
         }
     }
 }
