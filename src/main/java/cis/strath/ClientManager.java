@@ -26,11 +26,11 @@ public class ClientManager implements IClientManager {
     }
 
     @Override
-    public void broadcast(String content, IClientConnection sender) throws InterruptedException {
-        chat.addMessage(sender.getUsername(), content);
+    public void broadcast(Message message, IClientConnection sender) throws InterruptedException {
+        chat.addMessage(message);
         for (IClientConnection client : clients.values()) {
             if (client != sender) {
-                client.sendMessage(new Message(sender.getUsername(), sender.getUsername() + ": " + content));
+                client.sendMessage(new Message(message.username(), message.username() + ": " + message.content()));
             }
         }
     }

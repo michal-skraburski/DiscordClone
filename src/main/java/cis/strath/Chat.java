@@ -11,8 +11,8 @@ public class Chat implements IChat {
     }
 
     @Override
-    public void addMessage(String username, String content) throws InterruptedException {
-        messages.add(new Message(username, content));
+    public void addMessage(Message message) throws InterruptedException {
+        messages.add(message);
     }
 
     @Override

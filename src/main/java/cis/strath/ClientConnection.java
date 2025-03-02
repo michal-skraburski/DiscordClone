@@ -3,6 +3,8 @@ package cis.strath;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.PrintWriter;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -12,8 +14,8 @@ public class ClientConnection implements IClientConnection {
     private final IClientManager clientManager;
     private final InetSocketAddress clientAddress;
     private final String username;
-    private PrintWriter out;
-    private BufferedReader in;
+    private ObjectOutputStream out;
+    private ObjectInputStream in;
 
     public ClientConnection(Socket socket, IClientManager clientManager, String username) {
         this.socket = socket;
@@ -24,7 +26,12 @@ public class ClientConnection implements IClientConnection {
 
     @Override
     public void sendMessage(Message message) {
-        out.println(message);
+        try {
+            out.writeObject(message);
+        } catch (IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -40,15 +47,22 @@ public class ClientConnection implements IClientConnection {
     @Override
     public void run() {
         try {
-            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            out = new PrintWriter(socket.getOutputStream(), true);
+
+            out = new ObjectOutputStream(socket.getOutputStream());
+            in = new ObjectInputStream(socket.getInputStream());
 
             sendMessage(new Message(username, "Welcome to the server. " + username + "!"));
 
-            String content;
-            while ((content = in.readLine()) != null) {
-                System.out.println("Received from " + username + ": " + content);
-                clientManager.broadcast(content, this);
+            Message message;
+
+            try {
+                while ((message = (Message) in.readObject()) != null) {
+                    System.out.println("Received from " + username + ": " + message.content());
+                    clientManager.broadcast(message, this);
+                }
+            } catch (ClassNotFoundException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
             }
         } catch (IOException e) {
             e.printStackTrace();

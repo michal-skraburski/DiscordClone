@@ -7,45 +7,73 @@ public class Client implements IClient {
     private static final String SERVER_ADDRESS = "localhost";
     private static final int SERVER_PORT = 12345;
     private Socket socket;
-    private PrintWriter out;
-    private BufferedReader in;
+    private ObjectOutputStream out;
+    private ObjectInputStream in;
 
     @Override
-    public void connect() {
+    public String connect() {
+
+        String assignedUsername = "default, failure to get username";
         try {
             socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
-            out = new PrintWriter(socket.getOutputStream(), true);
-            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            out = new ObjectOutputStream(socket.getOutputStream());
+            in = new ObjectInputStream(socket.getInputStream());
 
-            String assignedUsername = in.readLine();
+            try {
+                assignedUsername = ((Message) in.readObject()).username();
+            } catch (ClassNotFoundException e) {
+                e.printStackTrace();
+            }
             System.out.println("Connected to the chat server. Assigned username: " + assignedUsername);
 
             new Thread(this::receiveMessages).start();
 
         } catch (IOException e) {
-            System.err.println("Error connecting to the server: " + e.getMessage());
+            System.err.println("Error connecting to the server: ");
+            e.printStackTrace();
+            stop();
         }
+
+        return assignedUsername;
+
     }
 
     @Override
-    public void sendMessage(String message) {
+    public void sendMessage(Message message) {
         if (out != null) {
-            out.println(message);
+            try {
+                out.writeObject(message);
+            } catch (IOException e) {
+                e.printStackTrace();
+                stop();
+            }
         }
     }
 
     @Override
     public void receiveMessages() {
         try {
-            String message;
-            while ((message = in.readLine()) != null) {
-                System.out.println(message);
+            Object message;
+            try {
+                while ((message = in.readObject()) != null) {
+                    System.out.println(((Message) message).content());
+                }
+            } catch (ClassNotFoundException e) {
+                e.printStackTrace();
+                stop();
             }
+
         } catch (IOException e) {
             System.err.println("Connection closed.");
         } finally {
-            disconnect();
+            stop();
         }
+    }
+
+    @Override
+    public void stop() {
+        disconnect();
+        System.exit(0);
     }
 
     @Override
@@ -56,19 +84,22 @@ public class Client implements IClient {
             }
             System.out.println("Disconnected from the server.");
         } catch (IOException e) {
-            System.err.println("Error disconnecting: " + e.getMessage());
+            System.err.println("Error disconnecting: ");
+            e.printStackTrace();
+            stop();
         }
     }
 
     public static void main(String[] args) {
         IClient client = new Client();
-        client.connect();
+        String username = client.connect();
 
         BufferedReader consoleInput = new BufferedReader(new InputStreamReader(System.in));
         try {
+
             while (true) {
-                String message = consoleInput.readLine();
-                if (message.equalsIgnoreCase("/quit")) {
+                Message message = new Message(username, consoleInput.readLine());
+                if (message.content().equalsIgnoreCase("/quit")) {
                     client.disconnect();
                     break;
                 }
@@ -76,6 +107,7 @@ public class Client implements IClient {
             }
         } catch (IOException e) {
             System.err.println("Error reading input: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }
