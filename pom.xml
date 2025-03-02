@@ -83,7 +83,7 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <mainClass>cis.strath.GUI.ChatGUI</mainClass> <!-- Update with your actual JavaFX main class -->
+                    <mainClass>cis.strath.GUI.Main</mainClass> <!-- Update with your actual JavaFX main class -->
                 </configuration>
             </plugin>
 
@@ -93,7 +93,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
                 <configuration>
-                <mainClass>cis.strath.Server</mainClass> <!-- Update with your actual main class -->
+                <mainClass>cis.strath.Main</mainClass> <!-- Update with your actual main class -->
                 </configuration>
             </plugin>
 
