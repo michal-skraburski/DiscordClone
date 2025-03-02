@@ -6,7 +6,11 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.UUID;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 public class Server implements IServer {
+    private final static Logger LOGGER = LogManager.getLogger(Server.class);
     private final int port;
     private ServerSocket serverSocket;
     private final IClientManager clientManager;
@@ -21,6 +25,7 @@ public class Server implements IServer {
 
     @Override
     public void run() {
+        // Runnable interface
         startServer();
     }
 
@@ -32,7 +37,7 @@ public class Server implements IServer {
 
             while (running) {
                 Socket clientSocket = serverSocket.accept();
-                System.out.println("New client connected: " + clientSocket.getInetAddress());
+                LOGGER.info("New client connected: " + clientSocket.getInetAddress());
 
                 String username = "User" + UUID.randomUUID();
                 IClientConnection clientConnection = new ClientConnection(clientSocket, clientManager, username);
