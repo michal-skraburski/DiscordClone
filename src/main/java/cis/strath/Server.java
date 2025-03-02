@@ -63,6 +63,6 @@ public class Server implements IServer {
     public static void main(String[] args) {
         int port = 12345;
         IServer server = new Server(port);
-        new Thread(server).start();
+        server.startServer();
     }
 }
