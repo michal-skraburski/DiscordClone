@@ -39,8 +39,7 @@ public class Server implements IServer {
                 Socket clientSocket = serverSocket.accept();
                 LOGGER.info("New client connected: " + clientSocket.getInetAddress());
 
-                String username = "User" + UUID.randomUUID();
-                IClientConnection clientConnection = new ClientConnection(clientSocket, clientManager, username);
+                IClientConnection clientConnection = new ClientConnection(clientSocket, clientManager);
 
                 clientManager.addClient((InetSocketAddress) clientSocket.getRemoteSocketAddress(), clientConnection);
                 new Thread(clientConnection).start();

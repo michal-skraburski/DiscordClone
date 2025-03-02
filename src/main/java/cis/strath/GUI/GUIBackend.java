@@ -12,12 +12,17 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import cis.strath.IClient;
 import cis.strath.Message;
+import cis.strath.Common.Identity;
 
 // Someone should think of a better name than this
 public class GUIBackend implements IClient {
     private String SERVER_ADDRESS;
+    private final Logger LOGGER = LogManager.getLogger(GUIBackend.class);
 
     public String getSERVER_ADDRESS() {
         return SERVER_ADDRESS;
@@ -31,10 +36,10 @@ public class GUIBackend implements IClient {
         return messageListenerThread;
     }
 
-    private String clientName;
+    private Identity identity;
 
-    public String getClientName() {
-        return clientName;
+    public Identity getIdentity() {
+        return identity;
     }
 
     private int SERVER_PORT;
@@ -43,23 +48,26 @@ public class GUIBackend implements IClient {
     private ObjectInputStream in;
     private Thread messageListenerThread;
 
-    public GUIBackend(InetSocketAddress SOCKET_ADDRESS, String username) {
+    public GUIBackend(InetSocketAddress SOCKET_ADDRESS, Identity identity) {
         this.SERVER_ADDRESS = SOCKET_ADDRESS.getHostString();
         this.SERVER_PORT = SOCKET_ADDRESS.getPort();
-        this.clientName = username;
+        this.identity = identity;
         connect();
     }
 
     public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT) {
+        String defaultName = "Anonymous" + ((int) (Math.random() * 1000));
+
         this.SERVER_ADDRESS = SERVER_ADDRESS;
         this.SERVER_PORT = SERVER_PORT;
+        this.identity = new Identity(defaultName);
         connect();
     }
 
-    public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT, String username) {
+    public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT, Identity identity) {
         this.SERVER_ADDRESS = SERVER_ADDRESS;
         this.SERVER_PORT = SERVER_PORT;
-        this.clientName = username;
+        this.identity = identity;
         connect();
     }
 
@@ -69,13 +77,25 @@ public class GUIBackend implements IClient {
             socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
-
         } catch (IOException e) {
             System.err.println("Error connecting to the server: ");
             e.printStackTrace();
             stop();
         }
         return null;
+    }
+
+    public void sendIdentity() {
+        try {
+            out.writeObject(this.identity);
+        } catch (IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+    }
+
+    public Message generateMsg(String content) {
+        return new Message(identity.username(), content);
     }
 
     @Override
@@ -114,6 +134,10 @@ public class GUIBackend implements IClient {
 
     }
 
+    /*
+     * @deprecated
+     * This method is deprecated in favor of `listenForMessages()`
+     */
     @Deprecated
     @Override
     public void receiveMessages() {

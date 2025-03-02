@@ -13,6 +13,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cis.strath.Message;
+import cis.strath.Common.Identity;
 
 import java.io.*;
 import java.net.InetSocketAddress;
@@ -73,10 +74,10 @@ public class ChatGUI extends Application {
         });
         window = primaryStage;
 
-        this.client = new GUIBackend(SOCKET_ADDRESS, clientName);
+        this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
+        this.client.sendIdentity();
         this.client.listenForMessages((Message msg) -> appendMessageToUI(msg),
                 (String msg, Exception e) -> showError(msg, e));
-
         primaryStage.show();
 
     }
@@ -86,7 +87,7 @@ public class ChatGUI extends Application {
      */
     private void sendMessage() {
         String content = messageInput.getText().trim();
-        Message msg = new Message(this.client.getClientName(), content);
+        Message msg = client.generateMsg(content);
         client.sendMessage(msg);
         messageInput.clear();
         appendMessageToUI(msg);
