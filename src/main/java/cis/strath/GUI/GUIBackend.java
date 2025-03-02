@@ -120,24 +120,22 @@ public class GUIBackend implements IClient {
         Thread messageListener = new Thread(() -> {
             try {
                 Message msg;
-                try {
-                    // NOTE: This should be a bit more dynamic to be able to accept different bits
-                    // of classes
-                    while ((msg = (Message) in.readObject()) != null) {
-                        if (Thread.currentThread().isInterrupted()) {
-                            return;
-                        }
-                        appendMessageToUI.accept(msg);
+                // NOTE: This should be a bit more dynamic to be able to accept different bits
+                // of classes
+                while ((msg = (Message) in.readObject()) != null) {
+                    if (Thread.currentThread().isInterrupted()) {
+                        return;
                     }
-                } catch (ClassNotFoundException e) {
-                    LOGGER.error(e);
-                    showError.accept("Error recieving data: ", e);
-                    stop();
+                    appendMessageToUI.accept(msg);
                 }
-            } catch (IOException e) {
 
+            } catch (IOException e) {
                 LOGGER.error(e);
                 showError.accept("Connection lost: ", e);
+                stop();
+            } catch (ClassNotFoundException e) {
+                LOGGER.error(e);
+                showError.accept("Error recieving data: ", e);
                 stop();
             }
 

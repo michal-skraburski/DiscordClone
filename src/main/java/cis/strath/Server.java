@@ -38,7 +38,7 @@ public class Server implements IServer {
     public void startServer() {
         try {
             serverSocket = new ServerSocket(port);
-            System.out.println("Server started on port " + port);
+            LOGGER.info("Server started on port " + port);
 
             while (running) {
                 Socket clientSocket = serverSocket.accept();
