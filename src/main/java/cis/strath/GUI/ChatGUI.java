@@ -31,7 +31,7 @@ public class ChatGUI extends Application {
     private Window window;
     private Thread messageListenerThread;
 
-    private static final InetSocketAddress SOCKET_ADDRESS = new InetSocketAddress("localhost", 12935);
+    private static final InetSocketAddress SOCKET_ADDRESS = new InetSocketAddress("localhost", 12345);
     private static final Logger LOGGER = LogManager.getLogger(ChatGUI.class);
 
     @Override

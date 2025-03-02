@@ -23,7 +23,7 @@ public class ClientConnection implements IClientConnection {
     }
 
     @Override
-    public void sendMessage(IMessage message) {
+    public void sendMessage(Message message) {
         out.println(message);
     }
 

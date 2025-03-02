@@ -4,12 +4,11 @@ import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class Chat implements IChat {
-    private ConcurrentLinkedQueue<IMessage> messages;
+    private ConcurrentLinkedQueue<Message> messages;
 
     public Chat() {
         messages = new ConcurrentLinkedQueue<>();
     }
-
 
     @Override
     public void addMessage(String username, String content) throws InterruptedException {
@@ -17,7 +16,7 @@ public class Chat implements IChat {
     }
 
     @Override
-    public IMessage getMessage() throws InterruptedException {
+    public Message getMessage() throws InterruptedException {
         return messages.poll();
     }
 
@@ -28,8 +27,8 @@ public class Chat implements IChat {
 
     @Override
     public void displayMessages() {
-    for (IMessage message : messages) {
-        System.out.println(message);
-    }
+        for (Message message : messages) {
+            System.out.println(message);
+        }
     }
 }
