@@ -12,6 +12,8 @@ import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import cis.strath.Message;
+
 import java.io.*;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -22,12 +24,9 @@ import java.util.Optional;
 
 public class ChatGUI extends Application {
 
-    private String clientName;
+    private GUIBackend client;
     private ListView<String> chatList;
     private TextField messageInput;
-    private Socket socket;
-    private BufferedReader reader;
-    private BufferedWriter writer;
     private Window window;
     private Thread messageListenerThread;
 
@@ -37,15 +36,13 @@ public class ChatGUI extends Application {
     @Override
     public void start(Stage primaryStage) {
         // Generate a default name
+
         String defaultName = "Anonymous" + ((int) (Math.random() * 1000));
         TextInputDialog nameDialog = new TextInputDialog(defaultName);
         nameDialog.setTitle("Chat Name");
         nameDialog.setHeaderText("Enter your chat name:");
         Optional<String> result = nameDialog.showAndWait();
-        clientName = result.orElse(defaultName).trim();
-        if (clientName.isEmpty()) {
-            clientName = defaultName;
-        }
+        String clientName = result.orElse(defaultName);
 
         // Set up GUI
         chatList = new ListView<>();
@@ -75,95 +72,33 @@ public class ChatGUI extends Application {
             Platform.exit();
         });
         window = primaryStage;
+
+        this.client = new GUIBackend(SOCKET_ADDRESS, clientName);
+        this.client.listenForMessages((Message msg) -> appendMessageToUI(msg),
+                (String msg, Exception e) -> showError(msg, e));
+
         primaryStage.show();
 
-        // Connect to the server
-        initializeConnection();
-    }
-
-    /**
-     * Create a client socket
-     */
-    private Socket makeSocket() throws IOException {
-        return new Socket("localhost", SOCKET_ADDRESS.getPort());
-    }
-
-    /**
-     * Connect to the server
-     */
-    private void initializeConnection() {
-        new Thread(() -> {
-            try {
-                socket = makeSocket();
-                setupStreams();
-                appendMessageToUI("Connected to server: " + socket.getRemoteSocketAddress());
-                listenForMessages();
-            } catch (IOException e) {
-                showError("Error initializing connection: ", e);
-            }
-        }).start();
-    }
-
-    /**
-     * Create a reader and writer for the socket
-     */
-    private void setupStreams() throws IOException {
-        reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-        writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
     }
 
     /**
      * Send a message
      */
     private void sendMessage() {
-        String message = messageInput.getText().trim();
-        if (message.isEmpty()) {
-            return;
-        }
-        // Format the message first and add a timestamp
-        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
-        String formattedMessage = clientName + " [" + time + "]: " + message;
-
-        appendMessageToUI(formattedMessage);
+        String content = messageInput.getText().trim();
+        Message msg = new Message(this.client.getClientName(), content);
+        client.sendMessage(msg);
         messageInput.clear();
-
-        try {
-            writer.write(formattedMessage + "\n");
-            writer.flush();
-        } catch (IOException e) {
-            showError("Error sending message: ", e);
-        }
+        appendMessageToUI(msg);
     }
 
-    private void appendMessageToUI(String message) {
+    private void appendMessageToUI(Message message) {
         Platform.runLater(() -> {
-            chatList.getItems().add(message);
-        });
-    }
 
-    /**
-     * Listen for messages and update the chat
-     */
-    private void listenForMessages() {
-        Thread messageListener = new Thread(() -> {
-            try {
-                String msg;
-                while ((msg = reader.readLine()) != null) {
-                    String incomingMessage = msg.trim(); // trims whitespace
-                    if (Thread.currentThread().isInterrupted()) {
-                        return;
-                    }
-                    if (!incomingMessage.isEmpty()) {
-                        appendMessageToUI(incomingMessage);
-                    }
-                }
-            } catch (IOException e) {
-                showError("Connection lost: ", e);
-            }
-
+            String time = message.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+            String formattedMessage = message.username() + " [" + time + "]: " + message.content();
+            chatList.getItems().add(formattedMessage);
         });
-        this.messageListenerThread = messageListener;
-        messageListener.start();
     }
 
     /**
@@ -185,24 +120,7 @@ public class ChatGUI extends Application {
     @Override
     public void stop() throws Exception {
         // Split this try catch, all needs to close
-        try {
-            if (socket != null)
-                socket.close();
-        } catch (IOException ignored) {
-        }
-        try {
-            if (reader != null)
-                reader.close();
-        } catch (IOException ignored) {
-        }
-        try {
-            if (writer != null)
-                writer.close();
-        } catch (IOException ignored) {
-        }
-        if (messageListenerThread != null) {
-            messageListenerThread.interrupt();
-        }
+        client.stop();
         super.stop();
     }
 

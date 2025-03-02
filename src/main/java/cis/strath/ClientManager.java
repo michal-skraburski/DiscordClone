@@ -30,7 +30,7 @@ public class ClientManager implements IClientManager {
         chat.addMessage(message);
         for (IClientConnection client : clients.values()) {
             if (client != sender) {
-                client.sendMessage(new Message(message.username(), message.username() + ": " + message.content()));
+                client.sendMessage(new Message(message.username(), message.content()));
             }
         }
     }
