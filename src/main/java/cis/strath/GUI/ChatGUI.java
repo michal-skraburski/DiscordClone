@@ -8,6 +8,9 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.stage.Stage;
+import javafx.stage.Window;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.*;
 import java.net.InetSocketAddress;
@@ -25,8 +28,11 @@ public class ChatGUI extends Application {
     private Socket socket;
     private BufferedReader reader;
     private BufferedWriter writer;
+    private Window window;
+    private Thread messageListenerThread;
 
     private static final InetSocketAddress SOCKET_ADDRESS = new InetSocketAddress("localhost", 12935);
+    private static final Logger LOGGER = LogManager.getLogger(ChatGUI.class);
 
     @Override
     public void start(Stage primaryStage) {
@@ -59,6 +65,16 @@ public class ChatGUI extends Application {
         Scene scene = new Scene(root, 600, 400);
         primaryStage.setTitle("ChatGUI - " + clientName);
         primaryStage.setScene(scene);
+        primaryStage.setOnCloseRequest(event -> {
+            window = null;
+            try {
+                this.stop();
+            } catch (Exception e) {
+                LOGGER.error(e);
+            }
+            Platform.exit();
+        });
+        window = primaryStage;
         primaryStage.show();
 
         // Connect to the server
@@ -80,12 +96,10 @@ public class ChatGUI extends Application {
             try {
                 socket = makeSocket();
                 setupStreams();
-                Platform.runLater(() ->
-                        chatList.getItems().add("Connected to server: " + socket.getRemoteSocketAddress())
-                );
+                appendMessageToUI("Connected to server: " + socket.getRemoteSocketAddress());
                 listenForMessages();
             } catch (IOException e) {
-                Platform.runLater(() -> showError("Error initializing connection: " + e.getMessage()));
+                showError("Error initializing connection: ", e);
             }
         }).start();
     }
@@ -110,43 +124,59 @@ public class ChatGUI extends Application {
         String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
         String formattedMessage = clientName + " [" + time + "]: " + message;
 
-        chatList.getItems().add(formattedMessage);
+        appendMessageToUI(formattedMessage);
         messageInput.clear();
 
         try {
             writer.write(formattedMessage + "\n");
             writer.flush();
         } catch (IOException e) {
-            showError("Error sending message: " + e.getMessage());
+            showError("Error sending message: ", e);
         }
+    }
+
+    private void appendMessageToUI(String message) {
+        Platform.runLater(() -> {
+            chatList.getItems().add(message);
+        });
     }
 
     /**
      * Listen for messages and update the chat
      */
     private void listenForMessages() {
-        new Thread(() -> {
+        Thread messageListener = new Thread(() -> {
             try {
                 String msg;
                 while ((msg = reader.readLine()) != null) {
-                    String incomingMessage = msg.trim(); //trims whitespace
-
-                    if(!incomingMessage.isEmpty()){
-                        Platform.runLater(() -> chatList.getItems().add(incomingMessage));
+                    String incomingMessage = msg.trim(); // trims whitespace
+                    if (Thread.currentThread().isInterrupted()) {
+                        return;
+                    }
+                    if (!incomingMessage.isEmpty()) {
+                        appendMessageToUI(incomingMessage);
                     }
                 }
             } catch (IOException e) {
-                Platform.runLater(() -> showError("Connection lost: " + e.getMessage()));
+                showError("Connection lost: ", e);
             }
-        }).start();
+
+        });
+        this.messageListenerThread = messageListener;
+        messageListener.start();
     }
 
     /**
      * Show an error alert
      */
-    private void showError(String errorMessage) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, errorMessage, ButtonType.OK);
-        alert.showAndWait();
+    private void showError(String msg, Exception errorMessage) {
+        LOGGER.error(errorMessage);
+        if (window != null) {
+            Platform.runLater(() -> {
+                Alert alert = new Alert(Alert.AlertType.ERROR, msg + errorMessage.getMessage(), ButtonType.OK);
+                alert.showAndWait();
+            });
+        }
     }
 
     /**
@@ -154,12 +184,24 @@ public class ChatGUI extends Application {
      */
     @Override
     public void stop() throws Exception {
+        // Split this try catch, all needs to close
         try {
-            if (socket != null) socket.close();
-            if (reader != null) reader.close();
-            if (writer != null) writer.close();
-        } catch (IOException e) {
-
+            if (socket != null)
+                socket.close();
+        } catch (IOException ignored) {
+        }
+        try {
+            if (reader != null)
+                reader.close();
+        } catch (IOException ignored) {
+        }
+        try {
+            if (writer != null)
+                writer.close();
+        } catch (IOException ignored) {
+        }
+        if (messageListenerThread != null) {
+            messageListenerThread.interrupt();
         }
         super.stop();
     }
