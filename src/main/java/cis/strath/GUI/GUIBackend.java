@@ -22,6 +22,12 @@ import cis.strath.Common.Identity;
 // Someone should think of a better name than this
 public class GUIBackend implements IClient {
     private String SERVER_ADDRESS;
+    private boolean running;
+
+    public boolean isRunning() {
+        return running;
+    }
+
     private final Logger LOGGER = LogManager.getLogger(GUIBackend.class);
 
     public String getSERVER_ADDRESS() {
@@ -48,49 +54,53 @@ public class GUIBackend implements IClient {
     private ObjectInputStream in;
     private Thread messageListenerThread;
 
-    public GUIBackend(InetSocketAddress SOCKET_ADDRESS, Identity identity) {
+    public GUIBackend(InetSocketAddress SOCKET_ADDRESS, Identity identity) throws IOException {
         this.SERVER_ADDRESS = SOCKET_ADDRESS.getHostString();
         this.SERVER_PORT = SOCKET_ADDRESS.getPort();
         this.identity = identity;
+        this.running = true;
         connect();
     }
 
-    public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT) {
+    public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT) throws IOException {
         String defaultName = "Anonymous" + ((int) (Math.random() * 1000));
 
         this.SERVER_ADDRESS = SERVER_ADDRESS;
         this.SERVER_PORT = SERVER_PORT;
         this.identity = new Identity(defaultName);
+        this.running = true;
         connect();
     }
 
-    public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT, Identity identity) {
+    public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT, Identity identity) throws IOException {
         this.SERVER_ADDRESS = SERVER_ADDRESS;
         this.SERVER_PORT = SERVER_PORT;
         this.identity = identity;
+        this.running = true;
         connect();
     }
 
     @Override
-    public String connect() {
+    public String connect() throws IOException {
         try {
             socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
         } catch (IOException e) {
-            System.err.println("Error connecting to the server: ");
-            e.printStackTrace();
+            LOGGER.error("Error connecting to the server: ", e);
             stop();
+            throw e;
         }
         return null;
     }
 
-    public void sendIdentity() {
+    public void sendIdentity() throws IOException {
         try {
             out.writeObject(this.identity);
         } catch (IOException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            LOGGER.error("Error sending Identity", e);
+            stop();
+            throw e;
         }
     }
 
@@ -99,13 +109,14 @@ public class GUIBackend implements IClient {
     }
 
     @Override
-    public void sendMessage(Message message) {
+    public void sendMessage(Message message) throws IOException {
         if (out != null) {
             try {
                 out.writeObject(message);
             } catch (IOException e) {
                 e.printStackTrace();
                 stop();
+                throw e;
             }
         }
     }
@@ -115,6 +126,8 @@ public class GUIBackend implements IClient {
             try {
                 Message msg;
                 try {
+                    // NOTE: This should be a bit more dynamic to be able to accept different bits
+                    // of classes
                     while ((msg = (Message) in.readObject()) != null) {
                         if (Thread.currentThread().isInterrupted()) {
                             return;
@@ -122,10 +135,15 @@ public class GUIBackend implements IClient {
                         appendMessageToUI.accept(msg);
                     }
                 } catch (ClassNotFoundException e) {
-                    showError.accept("", e);
+                    LOGGER.error(e);
+                    showError.accept("Error recieving data: ", e);
+                    stop();
                 }
             } catch (IOException e) {
+
+                LOGGER.error(e);
                 showError.accept("Connection lost: ", e);
+                stop();
             }
 
         });
@@ -153,7 +171,7 @@ public class GUIBackend implements IClient {
             }
 
         } catch (IOException e) {
-            System.err.println("Connection closed.");
+            LOGGER.error("Connection closed.", e);
         } finally {
             stop();
         }
@@ -161,6 +179,18 @@ public class GUIBackend implements IClient {
 
     @Override
     public void stop() {
+        running = false;
+        try {
+            out.close();
+        } catch (IOException e) {
+            LOGGER.error("While closing: ", e);
+        }
+        try {
+            in.close();
+        } catch (IOException e) {
+            LOGGER.error("While closing: ", e);
+
+        }
         disconnect();
     }
 
@@ -170,10 +200,9 @@ public class GUIBackend implements IClient {
             if (socket != null) {
                 socket.close();
             }
-            System.out.println("Disconnected from the server.");
+            LOGGER.info("Disconnected from the server.");
         } catch (IOException e) {
-            System.err.println("Error disconnecting: ");
-            e.printStackTrace();
+            LOGGER.error("Error disconnecting: ", e);
             stop();
         }
     }

@@ -15,11 +15,8 @@ import org.apache.logging.log4j.Logger;
 import cis.strath.Message;
 import cis.strath.Common.Identity;
 
-import java.io.*;
+import java.io.IOException;
 import java.net.InetSocketAddress;
-import java.net.Socket;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
@@ -29,7 +26,6 @@ public class ChatGUI extends Application {
     private ListView<String> chatList;
     private TextField messageInput;
     private Window window;
-    private Thread messageListenerThread;
 
     private static final InetSocketAddress SOCKET_ADDRESS = new InetSocketAddress("localhost", 12345);
     private static final Logger LOGGER = LogManager.getLogger(ChatGUI.class);
@@ -74,10 +70,18 @@ public class ChatGUI extends Application {
         });
         window = primaryStage;
 
-        this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
-        this.client.sendIdentity();
-        this.client.listenForMessages((Message msg) -> appendMessageToUI(msg),
-                (String msg, Exception e) -> showError(msg, e));
+        try {
+
+            this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
+            this.client.sendIdentity();
+            this.client.listenForMessages((Message msg) -> appendMessageToUI(msg),
+                    (String msg, Exception e) -> showError(msg, e));
+        } catch (IOException e) {
+            LOGGER.error(e);
+            showError("Error connecting to the server: ", e);
+            stop();
+        }
+
         primaryStage.show();
 
     }
@@ -88,14 +92,20 @@ public class ChatGUI extends Application {
     private void sendMessage() {
         String content = messageInput.getText().trim();
         Message msg = client.generateMsg(content);
-        client.sendMessage(msg);
+
+        try {
+            client.sendMessage(msg);
+        } catch (IOException e) {
+            LOGGER.error(e);
+            showError("Error sending message to the server: ", e);
+            stop();
+        }
         messageInput.clear();
         appendMessageToUI(msg);
     }
 
     private void appendMessageToUI(Message message) {
         Platform.runLater(() -> {
-
             String time = message.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
             String formattedMessage = message.username() + " [" + time + "]: " + message.content();
             chatList.getItems().add(formattedMessage);
@@ -111,22 +121,29 @@ public class ChatGUI extends Application {
             Platform.runLater(() -> {
                 Alert alert = new Alert(Alert.AlertType.ERROR, msg + errorMessage.getMessage(), ButtonType.OK);
                 alert.showAndWait();
+                if (!client.isRunning())
+                    this.stop();
             });
         }
+
     }
 
     /**
      * Clean resources
      */
     @Override
-    public void stop() throws Exception {
-        // Split this try catch, all needs to close
-        client.stop();
-        super.stop();
+    public void stop() {
+        if (client.isRunning())
+            client.stop();
+        try {
+            super.stop();
+        } catch (Exception e) {
+            LOGGER.error(e);
+        }
+        Platform.exit();
     }
 
     public static void main(String[] args) {
-
         launch(args);
     }
 }

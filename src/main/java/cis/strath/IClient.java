@@ -1,9 +1,11 @@
 package cis.strath;
 
-public interface IClient {
-    String connect();
+import java.io.IOException;
 
-    void sendMessage(Message message);
+public interface IClient {
+    String connect() throws IOException;
+
+    void sendMessage(Message message) throws IOException;
 
     void receiveMessages();
 

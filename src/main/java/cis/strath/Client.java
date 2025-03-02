@@ -90,24 +90,28 @@ public class Client implements IClient {
         }
     }
 
-    public static void main(String[] args) {
-        IClient client = new Client();
-        String username = client.connect();
-
-        BufferedReader consoleInput = new BufferedReader(new InputStreamReader(System.in));
-        try {
-
-            while (true) {
-                Message message = new Message(username, consoleInput.readLine());
-                if (message.content().equalsIgnoreCase("/quit")) {
-                    client.disconnect();
-                    break;
-                }
-                client.sendMessage(message);
-            }
-        } catch (IOException e) {
-            System.err.println("Error reading input: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
+    // @deprecated
+    /*
+     * public static void main(String[] args) {
+     * IClient client = new Client();
+     * String username = client.connect();
+     * 
+     * BufferedReader consoleInput = new BufferedReader(new
+     * InputStreamReader(System.in));
+     * try {
+     * 
+     * while (true) {
+     * Message message = new Message(username, consoleInput.readLine());
+     * if (message.content().equalsIgnoreCase("/quit")) {
+     * client.disconnect();
+     * break;
+     * }
+     * client.sendMessage(message);
+     * }
+     * } catch (IOException e) {
+     * System.err.println("Error reading input: " + e.getMessage());
+     * e.printStackTrace();
+     * }
+     * }
+     */
 }
