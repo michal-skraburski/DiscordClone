@@ -7,7 +7,7 @@ import cis.strath.Common.Message;
 public interface IClient {
     String connect() throws IOException;
 
-    void sendMessage(Message message) throws IOException;
+    void sendMessage(ICompiledMessage message) throws IOException;
 
     void receiveMessages();
 

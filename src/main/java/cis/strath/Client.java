@@ -3,8 +3,10 @@ package cis.strath;
 import java.io.*;
 import java.net.Socket;
 
+import cis.strath.Common.Identity;
 import cis.strath.Common.Message;
 import cis.strath.Interface.IClient;
+import cis.strath.Interface.ICompiledMessage;
 
 public class Client implements IClient {
     private static final String SERVER_ADDRESS = "localhost";
@@ -23,7 +25,12 @@ public class Client implements IClient {
             in = new ObjectInputStream(socket.getInputStream());
 
             try {
-                assignedUsername = ((Message) in.readObject()).username();
+                Object loaded = in.readObject();
+                if (loaded instanceof Identity) {
+                    assignedUsername = ((Identity) loaded).username();
+                } else {
+                    throw new ClassNotFoundException("Found incorrect class");
+                }
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
             }
@@ -42,7 +49,7 @@ public class Client implements IClient {
     }
 
     @Override
-    public void sendMessage(Message message) {
+    public void sendMessage(ICompiledMessage message) {
         if (out != null) {
             try {
                 out.writeObject(message);

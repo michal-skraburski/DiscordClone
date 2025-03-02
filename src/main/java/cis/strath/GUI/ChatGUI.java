@@ -13,6 +13,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cis.strath.Common.*;
+import cis.strath.Interface.ICompiledMessage;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -70,11 +71,10 @@ public class ChatGUI extends Application {
         window = primaryStage;
 
         try {
-
             this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
-            this.client.sendIdentity();
-            this.client.listenForMessages((Message msg) -> appendMessageToUI(msg),
+            this.client.listenForMessages((ICompiledMessage msg) -> appendMessageToUI(msg),
                     (String msg, Exception e) -> showError(msg, e));
+            this.client.sendIdentity();
         } catch (IOException e) {
             LOGGER.error(e);
             showError("Error connecting to the server: ", e);
@@ -103,11 +103,9 @@ public class ChatGUI extends Application {
         appendMessageToUI(msg);
     }
 
-    private void appendMessageToUI(Message message) {
+    private void appendMessageToUI(ICompiledMessage message) {
         Platform.runLater(() -> {
-            String time = message.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
-            String formattedMessage = message.username() + " [" + time + "]: " + message.content();
-            chatList.getItems().add(formattedMessage);
+            chatList.getItems().add(message.compile());
         });
     }
 

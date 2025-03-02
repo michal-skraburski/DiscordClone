@@ -3,6 +3,7 @@ package cis.strath;
 import cis.strath.Common.*;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
+import cis.strath.Interface.ICompiledMessage;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -29,12 +30,11 @@ public class ClientConnection implements IClientConnection {
     }
 
     @Override
-    public void sendMessage(Message message) {
+    public void sendMessage(ICompiledMessage message) {
         try {
             out.writeObject(message);
         } catch (IOException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            LOGGER.trace(e);
         }
     }
 
@@ -53,30 +53,31 @@ public class ClientConnection implements IClientConnection {
             Identity identity = null;
             try {
                 while ((identity = (Identity) in.readObject()) != null) {
-                    this.identity = identity;
-                    LOGGER.info("Reading identity now", identity.toString());
-                    break;
+                    if (identity instanceof Identity) {
+                        this.identity = identity;
+                        break;
+                    } else {
+                        throw new ClassNotFoundException("Found incorrect class");
+                    }
                 }
             } catch (ClassNotFoundException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
+                LOGGER.trace(e);
             }
 
-            sendMessage(new Message(identity.username(), "Welcome to the server. " + identity.username() + "!"));
+            sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
+            clientManager.broadcast(new SystemMessage("New user joined the channel: " + identity.username()), this);
 
             Message message;
-
             try {
                 while ((message = (Message) in.readObject()) != null) {
                     System.out.println("Received from " + identity.username() + ": " + message.content());
                     clientManager.broadcast(message, this);
                 }
             } catch (ClassNotFoundException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
+                LOGGER.trace(e);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.trace(e);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         } finally {
@@ -87,12 +88,26 @@ public class ClientConnection implements IClientConnection {
     private void disconnect() {
         try {
             in.close();
+        } catch (Exception e) {
+            LOGGER.trace(e);
+        }
+        try {
             out.close();
+        } catch (Exception e) {
+            LOGGER.trace(e);
+        }
+        try {
             socket.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.trace(e);
         }
+
         clientManager.removeClient(clientAddress);
+        try {
+            clientManager.broadcast(new SystemMessage("User left the channel: " + identity.username()), this);
+        } catch (InterruptedException e) {
+            LOGGER.trace(e);
+        }
     }
 
     @Override

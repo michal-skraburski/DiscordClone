@@ -12,6 +12,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cis.strath.Interface.IClient;
+import cis.strath.Interface.ICompiledMessage;
 import cis.strath.Common.*;
 
 // Someone should think of a better name than this
@@ -100,11 +101,11 @@ public class GUIBackend implements IClient {
     }
 
     public Message generateMsg(String content) {
-        return new Message(identity.username(), content);
+        return new Message(identity, content);
     }
 
     @Override
-    public void sendMessage(Message message) throws IOException {
+    public void sendMessage(ICompiledMessage message) throws IOException {
         if (out != null) {
             try {
                 out.writeObject(message);
@@ -116,13 +117,14 @@ public class GUIBackend implements IClient {
         }
     }
 
-    public void listenForMessages(Consumer<Message> appendMessageToUI, BiConsumer<String, Exception> showError) {
+    public void listenForMessages(Consumer<ICompiledMessage> appendMessageToUI,
+            BiConsumer<String, Exception> showError) {
         Thread messageListener = new Thread(() -> {
             try {
-                Message msg;
+                ICompiledMessage msg;
                 // NOTE: This should be a bit more dynamic to be able to accept different bits
                 // of classes
-                while ((msg = (Message) in.readObject()) != null) {
+                while ((msg = (ICompiledMessage) in.readObject()) != null) {
                     if (Thread.currentThread().isInterrupted()) {
                         return;
                     }

@@ -9,6 +9,7 @@ import cis.strath.Common.Message;
 import cis.strath.Interface.IChat;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
+import cis.strath.Interface.ICompiledMessage;
 
 public class ClientManager implements IClientManager {
     private final ConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new ConcurrentHashMap<>();
@@ -31,11 +32,14 @@ public class ClientManager implements IClientManager {
     }
 
     @Override
-    public void broadcast(Message message, IClientConnection sender) throws InterruptedException {
-        chat.addMessage(message);
+    public void broadcast(ICompiledMessage message, IClientConnection sender) throws InterruptedException {
+        if (message instanceof Message) {
+            // Do not add System messages
+            chat.addMessage((Message) message);
+        }
         for (IClientConnection client : clients.values()) {
             if (client != sender) {
-                client.sendMessage(new Message(message.username(), message.content()));
+                client.sendMessage(message);
             }
         }
     }
