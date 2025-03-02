@@ -1,0 +1,63 @@
+package cis.strath;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.UUID;
+
+public class Server implements IServer {
+    private final int port;
+    private ServerSocket serverSocket;
+    private final IClientManager clientManager;
+    private final IChat chat;
+    private boolean running = true;
+
+    public Server(int port) {
+        this.port = port;
+        this.chat = new Chat();
+        this.clientManager = new ClientManager(chat);
+    }
+
+    @Override
+    public void run() {
+        startServer();
+    }
+
+    @Override
+    public void startServer() {
+        try {
+            serverSocket = new ServerSocket(port);
+            System.out.println("Server started on port " + port);
+
+            while (running) {
+                Socket clientSocket = serverSocket.accept();
+                System.out.println("New client connected: " + clientSocket.getInetAddress());
+
+                String username = "User" + UUID.randomUUID();
+                IClientConnection clientConnection = new ClientConnection(clientSocket, clientManager, username);
+
+                clientManager.addClient((InetSocketAddress) clientSocket.getRemoteSocketAddress(), clientConnection);
+                new Thread(clientConnection).start();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void stopServer() {
+        running = false;
+        try {
+            serverSocket.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) {
+        int port = 12345;
+        IServer server = new Server(port);
+        new Thread(server).start();
+    }
+}

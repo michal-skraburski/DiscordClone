@@ -165,6 +165,7 @@ public class ChatGUI extends Application {
     }
 
     public static void main(String[] args) {
+
         launch(args);
     }
 }
