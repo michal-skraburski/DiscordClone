@@ -9,6 +9,11 @@ import java.util.UUID;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import cis.strath.Interface.IChat;
+import cis.strath.Interface.IClientConnection;
+import cis.strath.Interface.IClientManager;
+import cis.strath.Interface.IServer;
+
 public class Server implements IServer {
     private final static Logger LOGGER = LogManager.getLogger(Server.class);
     private final int port;

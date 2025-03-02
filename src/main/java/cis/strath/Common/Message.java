@@ -1,4 +1,4 @@
-package cis.strath;
+package cis.strath.Common;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

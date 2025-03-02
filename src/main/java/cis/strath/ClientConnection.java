@@ -1,12 +1,12 @@
 package cis.strath;
 
 import cis.strath.Common.*;
-import java.io.BufferedReader;
+import cis.strath.Interface.IClientConnection;
+import cis.strath.Interface.IClientManager;
+
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.io.PrintWriter;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 

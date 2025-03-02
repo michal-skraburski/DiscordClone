@@ -5,6 +5,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
+import cis.strath.Common.Message;
+import cis.strath.Interface.IChat;
+import cis.strath.Interface.IClientConnection;
+import cis.strath.Interface.IClientManager;
+
 public class ClientManager implements IClientManager {
     private final ConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new ConcurrentHashMap<>();
     private final IChat chat;

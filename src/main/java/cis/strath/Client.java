@@ -3,6 +3,9 @@ package cis.strath;
 import java.io.*;
 import java.net.Socket;
 
+import cis.strath.Common.Message;
+import cis.strath.Interface.IClient;
+
 public class Client implements IClient {
     private static final String SERVER_ADDRESS = "localhost";
     private static final int SERVER_PORT = 12345;

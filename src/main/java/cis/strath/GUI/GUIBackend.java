@@ -5,19 +5,14 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.util.Optional;
-import java.util.concurrent.Callable;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import cis.strath.IClient;
-import cis.strath.Message;
-import cis.strath.Common.Identity;
+import cis.strath.Interface.IClient;
+import cis.strath.Common.*;
 
 // Someone should think of a better name than this
 public class GUIBackend implements IClient {

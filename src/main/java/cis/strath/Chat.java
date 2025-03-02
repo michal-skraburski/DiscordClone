@@ -1,7 +1,9 @@
 package cis.strath;
 
-import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
+
+import cis.strath.Common.Message;
+import cis.strath.Interface.IChat;
 
 public class Chat implements IChat {
     private ConcurrentLinkedQueue<Message> messages;
