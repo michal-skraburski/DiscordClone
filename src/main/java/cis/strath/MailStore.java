@@ -14,7 +14,8 @@ public class MailStore {
     // store a public message
     public static void storeMessage(String message) {
         chatHistory.computeIfAbsent("global", k -> new ArrayList<>()).add(message);
-        System.out.println("[MailStore] Stored message: " + message); // Debugging
+        LOGGER.debug("Stored message: " + message); // Debugging
+
     }
 
     // retrieve stored messages
