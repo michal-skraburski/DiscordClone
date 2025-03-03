@@ -8,6 +8,7 @@ import cis.strath.Common.Message;
 import cis.strath.Interface.IClient;
 import cis.strath.Interface.ICompiledMessage;
 
+@Deprecated
 public class Client implements IClient {
     private static final String SERVER_ADDRESS = "localhost";
     private static final int SERVER_PORT = 12345;

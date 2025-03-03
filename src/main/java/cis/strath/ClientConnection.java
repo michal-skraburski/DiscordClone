@@ -4,12 +4,14 @@ import cis.strath.Common.*;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
 import cis.strath.Interface.ICompiledMessage;
+import cis.strath.Interface.ISpecialObject;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -38,6 +40,14 @@ public class ClientConnection implements IClientConnection {
         }
     }
 
+    public void sendSpecialObject(ISpecialObject obj) {
+        try {
+            out.writeObject(obj);
+        } catch (IOException e) {
+            LOGGER.trace(e);
+        }
+    }
+
     @Override
     public InetSocketAddress getAddress() {
         return clientAddress;
@@ -46,7 +56,6 @@ public class ClientConnection implements IClientConnection {
     @Override
     public void run() {
         try {
-
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
 
@@ -64,7 +73,9 @@ public class ClientConnection implements IClientConnection {
                 LOGGER.trace(e);
             }
 
+            List<Message> chatHistory = clientManager.getChat().getChatHistory();
             sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
+            sendSpecialObject(new BulkMessage(chatHistory));
             clientManager.broadcast(new SystemMessage("New user joined the channel: " + identity.username()), this);
 
             Message message;

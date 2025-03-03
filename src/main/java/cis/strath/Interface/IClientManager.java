@@ -6,6 +6,8 @@ import java.util.Collection;
 public interface IClientManager {
     void addClient(InetSocketAddress clientAddress, IClientConnection connection);
 
+    IChat getChat();
+
     void removeClient(InetSocketAddress clientAddress);
 
     void broadcast(ICompiledMessage message, IClientConnection sender) throws InterruptedException;

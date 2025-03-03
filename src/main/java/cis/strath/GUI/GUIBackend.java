@@ -5,6 +5,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -13,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 
 import cis.strath.Interface.IClient;
 import cis.strath.Interface.ICompiledMessage;
+import cis.strath.Interface.ISpecialObject;
 import cis.strath.Common.*;
 
 // Someone should think of a better name than this
@@ -121,14 +123,22 @@ public class GUIBackend implements IClient {
             BiConsumer<String, Exception> showError) {
         Thread messageListener = new Thread(() -> {
             try {
-                ICompiledMessage msg;
+                Object msg;
                 // NOTE: This should be a bit more dynamic to be able to accept different bits
                 // of classes
-                while ((msg = (ICompiledMessage) in.readObject()) != null) {
+                while ((msg = in.readObject()) != null) {
                     if (Thread.currentThread().isInterrupted()) {
                         return;
                     }
-                    appendMessageToUI.accept(msg);
+
+                    if (msg instanceof ICompiledMessage) {
+                        appendMessageToUI.accept((ICompiledMessage) msg);
+                    } else if (msg instanceof ISpecialObject) {
+                        if (msg instanceof BulkMessage) {
+                            List<Message> msgs = ((BulkMessage) msg).messages();
+                            msgs.forEach((historyMsg) -> appendMessageToUI.accept((ICompiledMessage) historyMsg));
+                        }
+                    }
                 }
 
             } catch (IOException e) {

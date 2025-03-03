@@ -19,6 +19,10 @@ public class ClientManager implements IClientManager {
         this.chat = chat;
     }
 
+    public IChat getChat() {
+        return chat;
+    }
+
     @Override
     public void addClient(InetSocketAddress clientAddress, IClientConnection client) {
         clients.put(clientAddress, client);

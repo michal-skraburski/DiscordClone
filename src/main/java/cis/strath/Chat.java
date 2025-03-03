@@ -1,5 +1,8 @@
 package cis.strath;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import cis.strath.Common.Message;
@@ -20,6 +23,11 @@ public class Chat implements IChat {
     @Override
     public Message getMessage() throws InterruptedException {
         return messages.poll();
+    }
+
+    public List<Message> getChatHistory() {
+        List<Message> chatHistory = Arrays.asList(messages.toArray(new Message[0]));
+        return chatHistory;
     }
 
     @Override
