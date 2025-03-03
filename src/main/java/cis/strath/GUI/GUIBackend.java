@@ -13,8 +13,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cis.strath.Interface.IClient;
-import cis.strath.Interface.ICompiledMessage;
-import cis.strath.Interface.ISpecialObject;
+import cis.strath.Interface.IMessage;
 import cis.strath.Common.*;
 
 // Someone should think of a better name than this
@@ -107,7 +106,7 @@ public class GUIBackend implements IClient {
     }
 
     @Override
-    public void sendMessage(ICompiledMessage message) throws IOException {
+    public void sendMessage(IMessage message) throws IOException {
         if (out != null) {
             try {
                 out.writeObject(message);
@@ -119,7 +118,7 @@ public class GUIBackend implements IClient {
         }
     }
 
-    public void listenForMessages(Consumer<ICompiledMessage> appendMessageToUI,
+    public void listenForMessages(Consumer<IMessage> appendMessageToUI,
             BiConsumer<String, Exception> showError) {
         Thread messageListener = new Thread(() -> {
             try {
@@ -130,13 +129,12 @@ public class GUIBackend implements IClient {
                     if (Thread.currentThread().isInterrupted()) {
                         return;
                     }
-
-                    if (msg instanceof ICompiledMessage) {
-                        appendMessageToUI.accept((ICompiledMessage) msg);
-                    } else if (msg instanceof ISpecialObject) {
+                    if (msg instanceof IMessage) {
                         if (msg instanceof BulkMessage) {
                             List<Message> msgs = ((BulkMessage) msg).messages();
-                            msgs.forEach((historyMsg) -> appendMessageToUI.accept((ICompiledMessage) historyMsg));
+                            msgs.forEach((historyMsg) -> appendMessageToUI.accept((IMessage) historyMsg));
+                        } else {
+                            appendMessageToUI.accept((IMessage) msg);
                         }
                     }
                 }

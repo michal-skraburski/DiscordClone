@@ -2,12 +2,11 @@ package cis.strath.Common;
 
 import java.io.Serializable;
 
-import cis.strath.Interface.ICompiledMessage;
+import cis.strath.Interface.IMessage;
 
 public record SystemMessage(String content)
-        implements Serializable, ICompiledMessage {
+        implements Serializable, IMessage {
 
-    @Override
     public String compile() {
         return content;
     }

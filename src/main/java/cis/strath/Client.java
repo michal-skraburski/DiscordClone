@@ -6,7 +6,7 @@ import java.net.Socket;
 import cis.strath.Common.Identity;
 import cis.strath.Common.Message;
 import cis.strath.Interface.IClient;
-import cis.strath.Interface.ICompiledMessage;
+import cis.strath.Interface.IMessage;
 
 @Deprecated
 public class Client implements IClient {
@@ -50,7 +50,7 @@ public class Client implements IClient {
     }
 
     @Override
-    public void sendMessage(ICompiledMessage message) {
+    public void sendMessage(IMessage message) {
         if (out != null) {
             try {
                 out.writeObject(message);

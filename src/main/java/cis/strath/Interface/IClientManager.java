@@ -10,7 +10,7 @@ public interface IClientManager {
 
     void removeClient(InetSocketAddress clientAddress);
 
-    void broadcast(ICompiledMessage message, IClientConnection sender) throws InterruptedException;
+    void broadcast(IMessage message, IClientConnection sender) throws InterruptedException;
 
     int getClientCount();
 

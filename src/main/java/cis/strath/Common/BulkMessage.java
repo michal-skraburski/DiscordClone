@@ -3,8 +3,8 @@ package cis.strath.Common;
 import java.io.Serializable;
 import java.util.List;
 
-import cis.strath.Interface.ISpecialObject;
+import cis.strath.Interface.IMessage;
 
-public record BulkMessage(List<Message> messages) implements Serializable, ISpecialObject {
+public record BulkMessage(List<Message> messages) implements Serializable, IMessage {
 
 }

@@ -13,7 +13,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cis.strath.Common.*;
-import cis.strath.Interface.ICompiledMessage;
+import cis.strath.Interface.IMessage;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -72,7 +72,7 @@ public class ChatGUI extends Application {
 
         try {
             this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
-            this.client.listenForMessages((ICompiledMessage msg) -> appendMessageToUI(msg),
+            this.client.listenForMessages((IMessage msg) -> appendMessageToUI(msg),
                     (String msg, Exception e) -> showError(msg, e));
             this.client.sendIdentity();
         } catch (IOException e) {
@@ -103,9 +103,9 @@ public class ChatGUI extends Application {
         appendMessageToUI(msg);
     }
 
-    private void appendMessageToUI(ICompiledMessage message) {
+    private void appendMessageToUI(IMessage message) {
         Platform.runLater(() -> {
-            chatList.getItems().add(message.compile());
+            chatList.getItems().add(message.toString());
         });
     }
 

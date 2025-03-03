@@ -3,8 +3,7 @@ package cis.strath;
 import cis.strath.Common.*;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
-import cis.strath.Interface.ICompiledMessage;
-import cis.strath.Interface.ISpecialObject;
+import cis.strath.Interface.IMessage;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -32,17 +31,9 @@ public class ClientConnection implements IClientConnection {
     }
 
     @Override
-    public void sendMessage(ICompiledMessage message) {
+    public void sendMessage(IMessage message) {
         try {
             out.writeObject(message);
-        } catch (IOException e) {
-            LOGGER.trace(e);
-        }
-    }
-
-    public void sendSpecialObject(ISpecialObject obj) {
-        try {
-            out.writeObject(obj);
         } catch (IOException e) {
             LOGGER.trace(e);
         }
@@ -75,7 +66,7 @@ public class ClientConnection implements IClientConnection {
 
             List<Message> chatHistory = clientManager.getChat().getChatHistory();
             sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
-            sendSpecialObject(new BulkMessage(chatHistory));
+            sendMessage(new BulkMessage(chatHistory));
             clientManager.broadcast(new SystemMessage("New user joined the channel: " + identity.username()), this);
 
             Message message;
