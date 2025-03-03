@@ -59,24 +59,6 @@ public class GUIBackend implements IClient {
         connect();
     }
 
-    public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT) throws IOException {
-        String defaultName = "Anonymous" + ((int) (Math.random() * 1000));
-
-        this.SERVER_ADDRESS = SERVER_ADDRESS;
-        this.SERVER_PORT = SERVER_PORT;
-        this.identity = new Identity(defaultName);
-        this.running = true;
-        connect();
-    }
-
-    public GUIBackend(String SERVER_ADDRESS, int SERVER_PORT, Identity identity) throws IOException {
-        this.SERVER_ADDRESS = SERVER_ADDRESS;
-        this.SERVER_PORT = SERVER_PORT;
-        this.identity = identity;
-        this.running = true;
-        connect();
-    }
-
     @Override
     public String connect() throws IOException {
         try {

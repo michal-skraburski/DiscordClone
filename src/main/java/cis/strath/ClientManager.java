@@ -12,6 +12,7 @@ import cis.strath.Interface.IClientManager;
 import cis.strath.Interface.IMessage;
 
 public class ClientManager implements IClientManager {
+    // TODO: Take the this class out for an easy mark
     private final ConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new ConcurrentHashMap<>();
     private final IChat chat;
 
