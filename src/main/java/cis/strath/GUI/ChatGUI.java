@@ -74,7 +74,6 @@ public class ChatGUI extends Application {
             this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
             this.client.listenForMessages((IMessage msg) -> appendMessageToUI(msg),
                     (String msg, Exception e) -> showError(msg, e));
-            this.client.sendIdentity();
         } catch (IOException e) {
             LOGGER.error(e);
             showError("Error connecting to the server: ", e);

@@ -83,6 +83,7 @@ public class GUIBackend implements IClient {
             socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
             out = new ObjectOutputStream(socket.getOutputStream());
             in = new ObjectInputStream(socket.getInputStream());
+            sendIdentity();
         } catch (IOException e) {
             LOGGER.error("Error connecting to the server: ", e);
             stop();
@@ -91,7 +92,7 @@ public class GUIBackend implements IClient {
         return null;
     }
 
-    public void sendIdentity() throws IOException {
+    private void sendIdentity() throws IOException {
         try {
             out.writeObject(this.identity);
         } catch (IOException e) {
