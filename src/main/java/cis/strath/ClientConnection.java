@@ -64,15 +64,21 @@ public class ClientConnection implements IClientConnection {
                 LOGGER.trace(e);
             }
 
-            List<Message> chatHistory = clientManager.getChat().getChatHistory();
+            List<IMessage> chatHistory = clientManager.getChat().getChatHistory();
             sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
             sendMessage(new BulkMessage(chatHistory));
             clientManager.broadcast(new SystemMessage("New user joined the channel: " + identity.username()), this);
 
-            Message message;
+            IMessage message;
             try {
-                while ((message = (Message) in.readObject()) != null) {
-                    System.out.println("Received from " + identity.username() + ": " + message.content());
+                while ((message = (IMessage) in.readObject()) != null) {
+                    if (message instanceof Message) {
+                        Message textMessage = (Message) message;
+                        System.out.println("Received from " + identity.username() + ": " + textMessage.content());
+                    } else if (message instanceof FileMessage) {
+                        FileMessage fileMsg = (FileMessage) message;
+                        System.out.println("Received file from " + identity.username() + ": " + fileMsg.fileName());
+                    }
                     clientManager.broadcast(message, this);
                 }
             } catch (ClassNotFoundException e) {

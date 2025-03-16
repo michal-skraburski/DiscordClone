@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
@@ -15,15 +16,18 @@ import org.apache.logging.log4j.Logger;
 import cis.strath.Common.*;
 import cis.strath.Interface.IMessage;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.file.Files;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 public class ChatGUI extends Application {
 
     private GUIBackend client;
-    private ListView<String> chatList;
+    private ListView<IMessage> chatList;
     private TextField messageInput;
     private Window window;
 
@@ -43,6 +47,45 @@ public class ChatGUI extends Application {
 
         // Set up GUI
         chatList = new ListView<>();
+        chatList.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(IMessage item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                } else if (item instanceof FileMessage fileMsg) {
+                    String header = fileMsg.identity().username() + " [" +
+                            fileMsg.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "]: sent file ";
+                    Label headerLabel = new Label(header);
+                    Hyperlink fileLink = new Hyperlink(fileMsg.fileName());
+                    fileLink.setOnAction(e -> {
+                        // Open a save dialog for downloading the file.
+                        FileChooser fileChooser = new FileChooser();
+                        fileChooser.setTitle("Save File");
+                        fileChooser.setInitialFileName(fileMsg.fileName());
+                        File saveFile = fileChooser.showSaveDialog(getScene().getWindow());
+                        if (saveFile != null) {
+                            try (FileOutputStream fos = new FileOutputStream(saveFile)) {
+                                fos.write(fileMsg.fileData());
+                            } catch (IOException ex) {
+                                LOGGER.error("Error saving file: ", ex);
+                                Alert alert = new Alert(Alert.AlertType.ERROR, "Error saving file: " + ex.getMessage(), ButtonType.OK);
+                                alert.showAndWait();
+                            }
+                        }
+                    });
+                    Label footerLabel = new Label(" (" + fileMsg.fileData().length + " bytes)");
+                    HBox hbox = new HBox(5, headerLabel, fileLink, footerLabel);
+                    setGraphic(hbox);
+                    setText(null);
+                } else {
+                    setText(item.toString());
+                    setGraphic(null);
+                }
+            }
+        });
+
         messageInput = new TextField();
         messageInput.setPromptText("Enter your message here...");
 
@@ -52,7 +95,10 @@ public class ChatGUI extends Application {
         Button sendButton = new Button("Send");
         sendButton.setOnAction(e -> sendMessage());
 
-        HBox bottomBox = new HBox(5, messageInput, sendButton);
+        Button sendFileButton = new Button("Send File");
+        sendFileButton.setOnAction(e -> sendFile());
+
+        HBox bottomBox = new HBox(5, messageInput, sendButton, sendFileButton);
         BorderPane root = new BorderPane();
         root.setCenter(chatList);
         root.setBottom(bottomBox);
@@ -102,9 +148,30 @@ public class ChatGUI extends Application {
         appendMessageToUI(msg);
     }
 
+    /**
+     * Send a file message.
+     */
+    private void sendFile() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select File to Send");
+        File file = fileChooser.showOpenDialog(window);
+        if (file != null) {
+            try {
+                byte[] fileData = Files.readAllBytes(file.toPath());
+
+                FileMessage fileMessage = new FileMessage(client.getIdentity(), file.getName(), fileData);
+                client.sendMessage(fileMessage);
+                appendMessageToUI(fileMessage);
+            } catch (IOException e) {
+                LOGGER.error(e);
+                showError("Error sending file: ", e);
+            }
+        }
+    }
+
     private void appendMessageToUI(IMessage message) {
         Platform.runLater(() -> {
-            chatList.getItems().add(message.toString());
+            chatList.getItems().add(message);
         });
     }
 
