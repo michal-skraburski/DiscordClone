@@ -44,6 +44,8 @@ public class ChatGUI extends Application {
     private TextField messageInput;
     private Window window;
 
+    private static final java.util.concurrent.ConcurrentHashMap<FileMessage, Node> previewCache = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static final InetSocketAddress SOCKET_ADDRESS = new InetSocketAddress("localhost", 12345);
     private static final Logger LOGGER = LogManager.getLogger(ChatGUI.class);
 
@@ -125,59 +127,58 @@ public class ChatGUI extends Application {
                         previewNode = thumbnail;
                     } else if (lowerName.endsWith(".mp4") || lowerName.endsWith(".avi") || lowerName.endsWith(".mov")) {
                         // VIDEO
-                        try {
-                            // Create a temp file
-                            File tempFile = File.createTempFile("video_thumb_", "_" + fileMsg.fileName());
-                            tempFile.deleteOnExit();
-                            try (FileOutputStream fos = new FileOutputStream(tempFile)) {
-                                fos.write(fileMsg.fileData());
-                            }
-                            Media media = new Media(tempFile.toURI().toString());
-                            MediaPlayer mediaPlayer = new MediaPlayer(media);
-                            MediaView mediaView = new MediaView(mediaPlayer);
-                            mediaView.setFitWidth(200);
-                            mediaView.setPreserveRatio(true);
-                            // Seek a frame for a thumbnail
-                            mediaPlayer.setOnReady(() -> {
-                                mediaPlayer.seek(javafx.util.Duration.seconds(1));
-                                mediaPlayer.pause();
-                            });
-                            // When clicked, play the video
-                            mediaView.setOnMouseClicked(e -> {
-                                Stage stage = new Stage();
-                                MediaPlayer largeMediaPlayer = new MediaPlayer(media);
-                                MediaView largeMediaView = new MediaView(largeMediaPlayer);
-                                largeMediaView.setPreserveRatio(true);
-
-                                BorderPane videoPane = new BorderPane(largeMediaView);
-                                Scene scene = new Scene(videoPane);
-                                stage.setScene(scene);
-                                stage.setTitle(fileMsg.fileName());
-
-                                largeMediaPlayer.setOnReady(() -> {
-                                    double videoWidth = media.getWidth();
-                                    double videoHeight = media.getHeight();
-
-                                    double screenWidth = Screen.getPrimary().getVisualBounds().getWidth() * 0.9;
-                                    double screenHeight = Screen.getPrimary().getVisualBounds().getHeight() * 0.9;
-                                    // Scale if needed
-                                    double scale = Math.min(1.0, Math.min(screenWidth / videoWidth, screenHeight / videoHeight));
-                                    double newWidth = videoWidth * scale;
-                                    double newHeight = videoHeight * scale;
-                                    largeMediaView.setFitWidth(newWidth);
-                                    largeMediaView.setFitHeight(newHeight);
-
-                                    stage.sizeToScene();
-                                    stage.centerOnScreen();
+                        previewNode = previewCache.get(fileMsg);
+                        if (previewNode == null) {
+                            try {
+                                // Create a temp file for the video data.
+                                File tempFile = File.createTempFile("video_thumb_", "_" + fileMsg.fileName());
+                                tempFile.deleteOnExit();
+                                try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                                    fos.write(fileMsg.fileData());
+                                }
+                                Media media = new Media(tempFile.toURI().toString());
+                                MediaPlayer mediaPlayer = new MediaPlayer(media);
+                                MediaView mediaView = new MediaView(mediaPlayer);
+                                mediaView.setFitWidth(200);
+                                mediaView.setPreserveRatio(true);
+                                // Seek a frame for the thumbnail.
+                                mediaPlayer.setOnReady(() -> {
+                                    mediaPlayer.seek(javafx.util.Duration.seconds(1));
+                                    mediaPlayer.pause();
                                 });
+                                // When clicked, open a larger player window.
+                                mediaView.setOnMouseClicked(e -> {
+                                    Stage stage = new Stage();
+                                    MediaPlayer largeMediaPlayer = new MediaPlayer(media);
+                                    MediaView largeMediaView = new MediaView(largeMediaPlayer);
+                                    largeMediaView.setPreserveRatio(true);
+                                    BorderPane videoPane = new BorderPane(largeMediaView);
+                                    Scene scene = new Scene(videoPane);
+                                    stage.setScene(scene);
+                                    stage.setTitle(fileMsg.fileName());
 
-                                stage.show();
-                                largeMediaPlayer.play();
-                            });
-                            previewNode = mediaView;
-                        } catch (IOException ex) {
-                            ex.printStackTrace();
-                            previewNode = new Label("Video preview not available.");
+                                    largeMediaPlayer.setOnReady(() -> {
+                                        double videoWidth = media.getWidth();
+                                        double videoHeight = media.getHeight();
+                                        double screenWidth = Screen.getPrimary().getVisualBounds().getWidth() * 0.9;
+                                        double screenHeight = Screen.getPrimary().getVisualBounds().getHeight() * 0.9;
+                                        double scale = Math.min(1.0, Math.min(screenWidth / videoWidth, screenHeight / videoHeight));
+                                        double newWidth = videoWidth * scale;
+                                        double newHeight = videoHeight * scale;
+                                        largeMediaView.setFitWidth(newWidth);
+                                        largeMediaView.setFitHeight(newHeight);
+                                        stage.sizeToScene();
+                                        stage.centerOnScreen();
+                                    });
+                                    stage.show();
+                                    largeMediaPlayer.play();
+                                });
+                                previewNode = mediaView;
+                                previewCache.put(fileMsg, previewNode);
+                            } catch (IOException ex) {
+                                ex.printStackTrace();
+                                previewNode = new Label("Video preview not available.");
+                            }
                         }
                     }
                     VBox vbox = new VBox(5, headerBox);

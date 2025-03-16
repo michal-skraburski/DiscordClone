@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="Added preview for transferred images and videos">
+    <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="Prevented clients from sending empty messages">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" afterDir="false" />
     </list>
@@ -251,7 +251,15 @@
       <option name="project" value="LOCAL" />
       <updated>1742133045820</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="Prevented clients from sending empty messages">
+      <option name="closed" value="true" />
+      <created>1742133422038</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1742133422038</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -271,6 +279,7 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Added a feature for file transfer between clients" />
     <MESSAGE value="Added preview for transferred images and videos" />
-    <option name="LAST_COMMIT_MESSAGE" value="Added preview for transferred images and videos" />
+    <MESSAGE value="Prevented clients from sending empty messages" />
+    <option name="LAST_COMMIT_MESSAGE" value="Prevented clients from sending empty messages" />
   </component>
 </project>
