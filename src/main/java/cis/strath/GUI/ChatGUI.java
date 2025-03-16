@@ -243,6 +243,9 @@ public class ChatGUI extends Application {
      */
     private void sendMessage() {
         String content = messageInput.getText().trim();
+        if (content.isEmpty())
+            return;
+
         Message msg = client.generateMsg(content);
 
         try {
