@@ -4,17 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/openjfx_javafx_base.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/openjfx_javafx_base.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+    <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="Added a feature for file transfer between clients">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Chat.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Chat.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/ClientConnection.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/ClientConnection.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/ClientManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/ClientManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Common/BulkMessage.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Common/BulkMessage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/GUIBackend.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/GUIBackend.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Interface/IChat.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Interface/IChat.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -243,9 +236,33 @@
       <updated>1739140404989</updated>
       <workItem from="1739140406730" duration="425000" />
     </task>
+    <task id="LOCAL-00001" summary="Added a feature for file transfer between clients">
+      <option name="closed" value="true" />
+      <created>1742129139780</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1742129139780</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Added a feature for file transfer between clients" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added a feature for file transfer between clients" />
   </component>
 </project>

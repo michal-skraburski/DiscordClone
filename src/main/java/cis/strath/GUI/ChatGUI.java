@@ -1,21 +1,34 @@
 package cis.strath.GUI;
 
+import cis.strath.Common.FileMessage;
+import cis.strath.Common.Identity;
+import cis.strath.Common.Message;
+import cis.strath.Interface.IMessage;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.ListCell;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import javafx.scene.media.MediaView;
 import javafx.stage.FileChooser;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
 import cis.strath.Common.*;
 import cis.strath.Interface.IMessage;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -55,12 +68,15 @@ public class ChatGUI extends Application {
                     setText(null);
                     setGraphic(null);
                 } else if (item instanceof FileMessage fileMsg) {
-                    String header = fileMsg.identity().username() + " [" +
-                            fileMsg.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "]: sent file ";
-                    Label headerLabel = new Label(header);
-                    Hyperlink fileLink = new Hyperlink(fileMsg.fileName());
-                    fileLink.setOnAction(e -> {
-                        // Open a save dialog for downloading the file.
+                    ///// FILE MESSAGE /////
+
+                    // Create a message
+                    String headerText = fileMsg.identity().username() + " [" +
+                            fileMsg.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "]: sent a file ";
+                    Label headerLabel = new Label(headerText);
+
+                    Hyperlink downloadLink = new Hyperlink(fileMsg.fileName());
+                    downloadLink.setOnAction(e -> {
                         FileChooser fileChooser = new FileChooser();
                         fileChooser.setTitle("Save File");
                         fileChooser.setInitialFileName(fileMsg.fileName());
@@ -69,17 +85,109 @@ public class ChatGUI extends Application {
                             try (FileOutputStream fos = new FileOutputStream(saveFile)) {
                                 fos.write(fileMsg.fileData());
                             } catch (IOException ex) {
-                                LOGGER.error("Error saving file: ", ex);
-                                Alert alert = new Alert(Alert.AlertType.ERROR, "Error saving file: " + ex.getMessage(), ButtonType.OK);
-                                alert.showAndWait();
+                                ex.printStackTrace();
                             }
                         }
                     });
-                    Label footerLabel = new Label(" (" + fileMsg.fileData().length + " bytes)");
-                    HBox hbox = new HBox(5, headerLabel, fileLink, footerLabel);
-                    setGraphic(hbox);
+                    Label sizeLabel = new Label(" (" + fileMsg.fileData().length + " bytes)");
+                    HBox headerBox = new HBox(5, headerLabel, downloadLink, sizeLabel);
+
+                    // Create a preview
+                    Node previewNode = null;
+                    String lowerName = fileMsg.fileName().toLowerCase();
+                    if (lowerName.endsWith(".png") || lowerName.endsWith(".jpg") ||
+                            lowerName.endsWith(".jpeg") || lowerName.endsWith(".gif")) {
+                        // IMAGE
+                        ByteArrayInputStream bis = new ByteArrayInputStream(fileMsg.fileData());
+                        Image image = new Image(bis);
+                        ImageView thumbnail = new ImageView(image);
+                        thumbnail.setFitWidth(200);
+                        thumbnail.setPreserveRatio(true);
+
+                        thumbnail.setOnMouseClicked(e -> {
+                            Stage stage = new Stage();
+                            ImageView largeView = new ImageView(image);
+                            largeView.setPreserveRatio(true);
+                            double naturalWidth = image.getWidth();
+                            double naturalHeight = image.getHeight();
+
+                            double screenWidth = Screen.getPrimary().getVisualBounds().getWidth();
+                            double screenHeight = Screen.getPrimary().getVisualBounds().getHeight();
+                            // Open in default resolution or scale it if it's too big
+                            double scale = Math.min(1.0, Math.min(screenWidth / naturalWidth, screenHeight / naturalHeight));
+                            largeView.setFitWidth(naturalWidth * scale);
+                            largeView.setFitHeight(naturalHeight * scale);
+                            Scene scene = new Scene(new BorderPane(largeView));
+                            stage.setScene(scene);
+                            stage.setTitle(fileMsg.fileName());
+                            stage.show();
+                        });
+                        previewNode = thumbnail;
+                    } else if (lowerName.endsWith(".mp4") || lowerName.endsWith(".avi") || lowerName.endsWith(".mov")) {
+                        // VIDEO
+                        try {
+                            // Create a temp file
+                            File tempFile = File.createTempFile("video_thumb_", "_" + fileMsg.fileName());
+                            tempFile.deleteOnExit();
+                            try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                                fos.write(fileMsg.fileData());
+                            }
+                            Media media = new Media(tempFile.toURI().toString());
+                            MediaPlayer mediaPlayer = new MediaPlayer(media);
+                            MediaView mediaView = new MediaView(mediaPlayer);
+                            mediaView.setFitWidth(200);
+                            mediaView.setPreserveRatio(true);
+                            // Seek a frame for a thumbnail
+                            mediaPlayer.setOnReady(() -> {
+                                mediaPlayer.seek(javafx.util.Duration.seconds(1));
+                                mediaPlayer.pause();
+                            });
+                            // When clicked, play the video
+                            mediaView.setOnMouseClicked(e -> {
+                                Stage stage = new Stage();
+                                MediaPlayer largeMediaPlayer = new MediaPlayer(media);
+                                MediaView largeMediaView = new MediaView(largeMediaPlayer);
+                                largeMediaView.setPreserveRatio(true);
+
+                                BorderPane videoPane = new BorderPane(largeMediaView);
+                                Scene scene = new Scene(videoPane);
+                                stage.setScene(scene);
+                                stage.setTitle(fileMsg.fileName());
+
+                                largeMediaPlayer.setOnReady(() -> {
+                                    double videoWidth = media.getWidth();
+                                    double videoHeight = media.getHeight();
+
+                                    double screenWidth = Screen.getPrimary().getVisualBounds().getWidth() * 0.9;
+                                    double screenHeight = Screen.getPrimary().getVisualBounds().getHeight() * 0.9;
+                                    // Scale if needed
+                                    double scale = Math.min(1.0, Math.min(screenWidth / videoWidth, screenHeight / videoHeight));
+                                    double newWidth = videoWidth * scale;
+                                    double newHeight = videoHeight * scale;
+                                    largeMediaView.setFitWidth(newWidth);
+                                    largeMediaView.setFitHeight(newHeight);
+
+                                    stage.sizeToScene();
+                                    stage.centerOnScreen();
+                                });
+
+                                stage.show();
+                                largeMediaPlayer.play();
+                            });
+                            previewNode = mediaView;
+                        } catch (IOException ex) {
+                            ex.printStackTrace();
+                            previewNode = new Label("Video preview not available.");
+                        }
+                    }
+                    VBox vbox = new VBox(5, headerBox);
+                    if (previewNode != null) {
+                        vbox.getChildren().add(previewNode);
+                    }
+                    setGraphic(vbox);
                     setText(null);
                 } else {
+                    // TEXT MESSAGE
                     setText(item.toString());
                     setGraphic(null);
                 }
