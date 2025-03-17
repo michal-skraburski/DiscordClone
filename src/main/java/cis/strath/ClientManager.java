@@ -2,6 +2,7 @@ package cis.strath;
 
 import java.net.InetSocketAddress;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -13,7 +14,7 @@ import cis.strath.Interface.IMessage;
 
 public class ClientManager implements IClientManager {
     // TODO: Take the this class out for an easy mark
-    private final ConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new ConcurrentHashMap<>();
+    private final OurConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new OurConcurrentHashMap<>();
     private final IChat chat;
 
     public ClientManager(IChat chat) {

@@ -6,6 +6,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IChat;
+import cis.strath.Interface.IClientManager;
 
 public class ClientManagerTest {
     private static final int SERVER_PORT = 1234;
@@ -16,7 +17,7 @@ public class ClientManagerTest {
 
     public static void main(String[] args) throws Exception {
         IChat chat = new Chat();
-        ClientManager clientManager = new ClientManager(chat);
+        IClientManager clientManager = new ClientManager(chat);
 
         new Thread(() -> {
             try (ServerSocket server = new ServerSocket(SERVER_PORT)) {
