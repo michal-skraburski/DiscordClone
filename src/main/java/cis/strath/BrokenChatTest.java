@@ -13,8 +13,8 @@ public class BrokenChatTest {
     private static final Object lock = new Object();
 
     public static void main(String[] args) {
-        IChat chat = new BrokenChat();                   // test the brokenChat class
-        // IChat chat = new Chat();                        // test the Chat class
+//        IChat chat = new BrokenChat();                   // test the brokenChat class
+         IChat chat = new Chat();                        // test the Chat class
 
         // store writer and reader threads in an array
         Thread[] writers = new Thread[numOfThreads];

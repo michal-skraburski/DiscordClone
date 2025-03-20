@@ -5,32 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/libraries/openjfx_javafx_base.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Chat.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Client.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/ClientConnection.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/ClientManager.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/IChat.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/IClient.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/IClientConnection.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/IClientManager.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/IMessage.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/IServer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Message.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Server.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/uiDesigner.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/cis/strath/ConcurrentChatQueue.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/openjfx_javafx_base.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/openjfx_javafx_base.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/runConfigurations/Discourse__JavaFx_run_.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/runConfigurations/Discourse__JavaFx_run_.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/ClientServerPair.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/ConsoleInputExample.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/MailStore.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/NIOClient.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/NIOFactory.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/NIOServer.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/TCPClient.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/TCPServer.java" beforeDir="false" />
-
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/BrokenChatTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/BrokenChatTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Chat.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Chat.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -59,6 +40,7 @@
   <component name="MarkdownSettingsMigration">
     <option name="stateVersion" value="1" />
   </component>
+  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="PHP" />
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1
 }</component>
@@ -71,19 +53,18 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "Application.Client.executor": "Run",
+    "Application.Launcher.executor": "Run",
     "Application.Launcher2.executor": "Run",
     "Application.TCPClient.executor": "Run",
     "Application.TCPServer.executor": "Run",
-    "Application.Launcher.executor": "Run",
-    "Application.Launcher2.executor": "Run",
     "Maven.Discourse (exec:java).executor": "Run",
     "Maven.Discourse [clean,compile,exec:java].executor": "Run",
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "javafx",
-
+    "WebServerToolWindowFactoryState": "true",
+    "git-widget-placeholder": "nonconcurrentChatTest",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "/home/maikeru/dev/java/cs313-19",
     "node.js.detected.package.eslint": "true",
@@ -94,15 +75,19 @@
     "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.0",
     "project.structure.side.proportion": "0.0",
-
     "run.code.analysis.last.selected.profile": "pProject Default",
     "settings.editor.selected.configurable": "preferences.lookFeel",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-
-    <configuration name="Launcher" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="cis.strath.GUI.Launcher" />
+  <component name="RecentsManager">
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="cis.strath" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="Main" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="cis.strath.GUI.Main" />
       <module name="Discourse" />
       <extension name="coverage">
         <pattern>
@@ -114,41 +99,15 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="NIOFactory" type="Application" factoryName="Application" singleton="false">
-      <option name="MAIN_CLASS_NAME" value="cis.strath.NIOFactory" />
-      <module name="Discourse" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration default="true" type="JetRunConfigurationType">
-      <module name="client-server" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
-      <module name="client-server" />
-      <option name="filePath" />
-      <method v="2" />
-    </configuration>
     <list>
-
-      <item itemvalue="Application.ClientServerPair" />
-      <item itemvalue="Application.NIOFactory" />
-      <item itemvalue="Application.Launcher" />
+      <item itemvalue="Application.Main" />
       <item itemvalue="Maven.Discourse (exec:java)" />
       <item itemvalue="Maven.Discourse (JavaFx:run)" />
       <item itemvalue="Maven.Discourse (Test)" />
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.Client" />
-        <item itemvalue="Application.TCPServer" />
-        <item itemvalue="Application.TCPClient" />
-        <item itemvalue="Application.Launcher" />
-        <item itemvalue="Application.NIOFactory" />
-
+        <item itemvalue="Application.Main" />
       </list>
     </recent_temporary>
   </component>
@@ -170,6 +129,9 @@
       <updated>1739140404989</updated>
       <workItem from="1739140406730" duration="425000" />
       <workItem from="1740678081769" duration="6632000" />
+      <workItem from="1741608790743" duration="565000" />
+      <workItem from="1742213400259" duration="1020000" />
+      <workItem from="1742477774711" duration="3488000" />
     </task>
     <servers />
   </component>

@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Discourse (JavaFx:run)" type="MavenRunConfiguration" factoryName="Maven">
+  <configuration default="false" name="Discourse (JavaFx:run)" type="MavenRunConfiguration" factoryName="Maven" singleton="false">
     <MavenSettings>
       <option name="myGeneralSettings" />
       <option name="myRunnerSettings" />
@@ -16,7 +16,6 @@
               <option value="javafx:run" />
             </list>
           </option>
-          <option name="multimoduleDir" />
           <option name="pomFileName" />
           <option name="profilesMap">
             <map />
