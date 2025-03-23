@@ -9,6 +9,10 @@ public class ChannelMessage extends SystemMessage {
         return port;
     }
 
+    public ChannelEvent getEvent() {
+        return (ChannelEvent) content;
+    }
+
     public String getAddress() {
         return address;
     }

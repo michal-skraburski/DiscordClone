@@ -11,7 +11,7 @@ import org.apache.logging.log4j.Logger;
 
 // https://stackoverflow.com/questions/29945627/java-8-lambda-void-argument
 public abstract class Channel {
-    Logger LOGGER = LogManager.getLogger(Channel.class);
+    private static final Logger LOGGER = LogManager.getLogger(Channel.class);
     protected String id; // Also, the name I suppose
     protected DatagramSocket socket;
     protected InetSocketAddress address;
@@ -21,6 +21,7 @@ public abstract class Channel {
         this.id = id;
         try {
             socket = new DatagramSocket(address);
+            // Not TCP connection/handshake, only provides port and address locking for UDP
             socket.connect(address.getAddress(), address.getPort());
         } catch (Exception e) {
             LOGGER.error("Failed to get socket!", e);

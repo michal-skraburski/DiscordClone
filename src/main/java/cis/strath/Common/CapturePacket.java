@@ -29,7 +29,7 @@ public class CapturePacket {
         this.targetChannelId = targetChannelId;
     }
 
-    private static CapturePacket unwrapPackage(byte[] wrappedPacket) {
+    public static CapturePacket unwrapPackage(byte[] wrappedPacket) {
         ByteArrayInputStream bais = new ByteArrayInputStream(wrappedPacket);
         DataInputStream dataInputStream = new DataInputStream(bais);
 
