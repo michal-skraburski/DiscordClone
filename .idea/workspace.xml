@@ -4,9 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="Prevented clients from sending empty messages">
+    <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="Added hashmap for video thumbnails">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/Main.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,8 +18,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Class" />
         <option value="Record" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -36,7 +38,9 @@
   &quot;associatedIndex&quot;: 1
 }</component>
   <component name="ProjectId" id="2sp6w4yfgdf2Q2k9TfUtqWJh7mp" />
-  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+    <ConfirmationsSetting value="1" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -51,20 +55,25 @@
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "git-widget-placeholder": "updated__chatgui",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/home/maikeru/dev/java/cs313-19",
+    "last_opened_file_path": "C:/University/Year3/Semester2/CS313/opencv_java4100.dll",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.0",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
     "settings.editor.selected.configurable": "preferences.lookFeel",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-  <component name="RunManager" selected="Application.MainGUI">
+  <component name="RecentsManager">
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="cis.strath" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Application.MainGUI2">
     <configuration name="Client" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="cis.strath.Client" />
       <module name="Discourse" />
@@ -97,7 +106,7 @@
       <module name="Discourse" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="cis.strath.GUI.*" />
+          <option name="PATTERN" value="cis.strath.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -117,7 +126,7 @@
       <module name="Discourse" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="cis.strath.GUI.*" />
+          <option name="PATTERN" value="cis.strath.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -259,7 +268,15 @@
       <option name="project" value="LOCAL" />
       <updated>1742133422038</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="Added hashmap for video thumbnails">
+      <option name="closed" value="true" />
+      <created>1742133821185</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1742133821185</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -280,6 +297,7 @@
     <MESSAGE value="Added a feature for file transfer between clients" />
     <MESSAGE value="Added preview for transferred images and videos" />
     <MESSAGE value="Prevented clients from sending empty messages" />
-    <option name="LAST_COMMIT_MESSAGE" value="Prevented clients from sending empty messages" />
+    <MESSAGE value="Added hashmap for video thumbnails" />
+    <option name="LAST_COMMIT_MESSAGE" value="Added hashmap for video thumbnails" />
   </component>
 </project>

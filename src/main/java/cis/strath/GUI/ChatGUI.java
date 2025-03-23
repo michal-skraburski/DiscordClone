@@ -4,6 +4,7 @@ import cis.strath.Common.FileMessage;
 import cis.strath.Common.Identity;
 import cis.strath.Common.Message;
 import cis.strath.Interface.IMessage;
+import cis.strath.VideoCallHandler;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Node;
@@ -25,8 +26,6 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import cis.strath.Common.*;
-import cis.strath.Interface.IMessage;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -130,7 +129,7 @@ public class ChatGUI extends Application {
                         previewNode = previewCache.get(fileMsg);
                         if (previewNode == null) {
                             try {
-                                // Create a temp file for the video data.
+                                // Create a temp file for the video data
                                 File tempFile = File.createTempFile("video_thumb_", "_" + fileMsg.fileName());
                                 tempFile.deleteOnExit();
                                 try (FileOutputStream fos = new FileOutputStream(tempFile)) {
@@ -141,12 +140,12 @@ public class ChatGUI extends Application {
                                 MediaView mediaView = new MediaView(mediaPlayer);
                                 mediaView.setFitWidth(200);
                                 mediaView.setPreserveRatio(true);
-                                // Seek a frame for the thumbnail.
+                                // Seek a frame for the thumbnail
                                 mediaPlayer.setOnReady(() -> {
                                     mediaPlayer.seek(javafx.util.Duration.seconds(1));
                                     mediaPlayer.pause();
                                 });
-                                // When clicked, open a larger player window.
+                                // When clicked, open a larger media player
                                 mediaView.setOnMouseClicked(e -> {
                                     Stage stage = new Stage();
                                     MediaPlayer largeMediaPlayer = new MediaPlayer(media);
@@ -207,7 +206,13 @@ public class ChatGUI extends Application {
         Button sendFileButton = new Button("Send File");
         sendFileButton.setOnAction(e -> sendFile());
 
-        HBox bottomBox = new HBox(5, messageInput, sendButton, sendFileButton);
+        Button videoCallButton = new Button("Start Video Call");
+        videoCallButton.setOnAction(e -> {
+            VideoCallHandler vcw = new VideoCallHandler();
+            vcw.startCall();
+        });
+
+        HBox bottomBox = new HBox(5, messageInput, sendButton, sendFileButton, videoCallButton);
         BorderPane root = new BorderPane();
         root.setCenter(chatList);
         root.setBottom(bottomBox);
@@ -261,7 +266,7 @@ public class ChatGUI extends Application {
     }
 
     /**
-     * Send a file message.
+     * Send a file message
      */
     private void sendFile() {
         FileChooser fileChooser = new FileChooser();
