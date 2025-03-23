@@ -4,15 +4,19 @@ import java.io.Serializable;
 
 import cis.strath.Interface.IMessage;
 
-public record SystemMessage(String content)
-        implements Serializable, IMessage {
+public class SystemMessage implements Serializable, IMessage {
+    Object content;
 
-    public String compile() {
+    public SystemMessage(Object content) {
+        this.content = content;
+    }
+
+    public Object compile() {
         return content;
     }
 
     @Override
     public String toString() {
-        return compile();
+        return compile().toString();
     }
 }

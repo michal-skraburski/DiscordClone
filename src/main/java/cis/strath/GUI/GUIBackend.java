@@ -14,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 
 import cis.strath.Interface.IClient;
 import cis.strath.Interface.IMessage;
+import cis.strath.Audio.AudioChannel;
 import cis.strath.Common.*;
 
 // Someone should think of a better name than this
@@ -47,9 +48,11 @@ public class GUIBackend implements IClient {
 
     private int SERVER_PORT;
     private Socket socket;
+    private Channel audioPlayer;
     private ObjectOutputStream out;
     private ObjectInputStream in;
     private Thread messageListenerThread;
+    private MessageAwaitManager waitingForResponse;
 
     public GUIBackend(InetSocketAddress SOCKET_ADDRESS, Identity identity) throws IOException {
         this.SERVER_ADDRESS = SOCKET_ADDRESS.getHostString();
@@ -88,6 +91,27 @@ public class GUIBackend implements IClient {
         return new Message(identity, content);
     }
 
+    public void createAudioPlayer(String id) throws IOException {
+        if (waitingForResponse == null) {
+            throw new IOException("No message manager found");
+        }
+        waitingForResponse.on((IMessage msg) -> {
+            if (msg instanceof ChannelMessage) {
+                if (((ChannelMessage) msg).compile() == ChannelEvent.CREATE) {
+                    return true;
+                }
+            }
+
+            return false;
+        }, (IMessage msg) -> {
+            ChannelMessage chMsg = (ChannelMessage) msg;
+            InetSocketAddress address = new InetSocketAddress(chMsg.getAddress(), chMsg.getPort());
+            audioPlayer = new AudioChannel(chMsg.getChannelId(), address);
+        });
+
+        sendMessage(new ChannelMessage(ChannelEvent.CREATE, "-1"));
+    }
+
     @Override
     public void sendMessage(IMessage message) throws IOException {
         if (out != null) {
@@ -103,6 +127,7 @@ public class GUIBackend implements IClient {
 
     public void listenForMessages(Consumer<IMessage> appendMessageToUI,
             BiConsumer<String, Exception> showError) {
+        waitingForResponse = new MessageAwaitManager();
         Thread messageListener = new Thread(() -> {
             try {
                 Object msg;
@@ -113,6 +138,14 @@ public class GUIBackend implements IClient {
                         return;
                     }
                     if (msg instanceof IMessage) {
+
+                        if (waitingForResponse.isWaiting()) {
+                            Consumer<IMessage> response = waitingForResponse.findMatch((IMessage) msg);
+                            if (response != null) {
+                                response.accept((IMessage) msg);
+                                continue;
+                            }
+                        }
                         if (msg instanceof BulkMessage) {
                             List<Message> msgs = ((BulkMessage) msg).messages();
                             msgs.forEach((historyMsg) -> appendMessageToUI.accept((IMessage) historyMsg));

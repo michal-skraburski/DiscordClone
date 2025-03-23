@@ -1,6 +1,8 @@
-package cis.strath;
+package cis.strath.Audio;
 
 import java.io.ByteArrayOutputStream;
+import java.util.Arrays;
+import java.util.function.Consumer;
 
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
@@ -14,24 +16,18 @@ import org.apache.logging.log4j.Logger;
 class MicrophoneCapture implements Runnable {
     // Sample rate, 16-bit, stereo, +/- PCM, little-endian
     AudioFormat format = new AudioFormat(44100, 16, 2, true, false);
-    ByteArrayOutputStream baos = null;
     DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
     Logger LOGGER = LogManager.getLogger(MicrophoneCapture.class);
+    Consumer<byte[]> consumer;
 
-    public MicrophoneCapture(ByteArrayOutputStream baos) {
-        this.baos = baos;
+    public void onAudioData(Consumer<byte[]> consumer) {
+        this.consumer = consumer;
     }
 
     @Override
     public void run() {
         if (!AudioSystem.isLineSupported(info)) {
             System.out.println("Line not supported");
-            System.exit(0);
-            // TODO: throw exception
-        }
-
-        if (baos == null) {
-            System.out.println("Byte array output stream not initialized");
             System.exit(0);
             // TODO: throw exception
         }
@@ -50,16 +46,11 @@ class MicrophoneCapture implements Runnable {
 
         int bytesRead = 0;
         while ((bytesRead = line.read(buffer, 0, buffer.length)) != -1) {
-            baos.write(buffer, 0, bytesRead);
+            consumer.accept(Arrays.copyOf(buffer, bytesRead));
         }
 
         line.stop();
         line.close();
-        try {
-            baos.close();
-        } catch (Exception e) {
-            LOGGER.error("Error closing byte array output stream");
-        }
 
     }
 
