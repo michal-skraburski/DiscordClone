@@ -1,11 +1,13 @@
 package cis.strath;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-
+import cis.strath.Common.WhiteboardMessage;
 import cis.strath.Common.Message;
 import cis.strath.Interface.IChat;
 import cis.strath.Interface.IClientConnection;
@@ -43,9 +45,32 @@ public class ClientManager implements IClientManager {
             // Do not add System messages
             chat.addMessage((Message) message);
         }
-        for (IClientConnection client : clients.values()) {
+
+        List<IClientConnection> clientsCopy = new ArrayList<>(clients.values());
+        
+        for (IClientConnection client : clientsCopy) {
             if (client != sender) {
-                client.sendMessage(message);
+                try {
+                    IMessage messageCopy;
+                    if (message instanceof Message) {
+                        Message m = (Message) message;
+                        messageCopy = new Message(m.identity(), m.content());
+                    } else if (message instanceof WhiteboardMessage) {
+                        WhiteboardMessage wm = (WhiteboardMessage) message;
+                        if (wm.getState() != null) {
+                            messageCopy = new WhiteboardMessage(wm.getType(), wm.getState(), wm.getIdentity());
+                        } else {
+                            messageCopy = new WhiteboardMessage(wm.getType(), wm.getX1(), wm.getY1(), 
+                                                              wm.getX2(), wm.getY2(), wm.getColor(), wm.getIdentity());
+                        }
+                    } else {
+                        messageCopy = message; // For other message types
+                    }
+                    client.sendMessage(messageCopy);
+                } catch (IOException e) {
+                    System.out.println("Failed to send to client, removing: " + client.getAddress());
+                    removeClient(client.getAddress());
+                }
             }
         }
     }

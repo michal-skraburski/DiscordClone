@@ -1,5 +1,6 @@
 package cis.strath;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.HashMap;
@@ -45,7 +46,11 @@ public class BadClientManager implements IClientManager {
         }
         for (IClientConnection client : clients.values()) {
             if (client != sender) {
-                client.sendMessage(message);
+                try {
+                    client.sendMessage(message);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         }
     }

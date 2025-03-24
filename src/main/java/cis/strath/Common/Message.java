@@ -13,6 +13,11 @@ public record Message(Identity identity, String content, LocalDateTime timestamp
         this(identity, content, LocalDateTime.now());
     }
 
+    @Override
+    public String username() {
+        return identity.username();
+    }
+
     public String compile() {
         String time = timestamp.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
         return identity.username() + " [" + time + "]: " + content;
