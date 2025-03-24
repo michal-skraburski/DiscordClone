@@ -120,7 +120,7 @@ public class ClientConnection implements IClientConnection {
     }
 
     public void handleMessage(Object message) {
-        if (clientManager != null) {
+        if (clientManager != null) { // If I am the server, then echo what was sent to me.
             try {
                 if (message instanceof WhiteboardMessage) {
                     clientManager.broadcast((WhiteboardMessage) message, null);
@@ -132,12 +132,16 @@ public class ClientConnection implements IClientConnection {
             }
         }
 
+        // Handle any client usages
         if (message instanceof WhiteboardMessage) {
+            // Combining Client and Server logic like this seems like a nightmare
             handleWhiteboardMessage((WhiteboardMessage) message);
         } else if (message instanceof Message || message instanceof SystemMessage) {
+            // Why like this? Why not just check if I am the client? Do we use this later?
             messageHandler.accept((IMessage) message);
         } else if (message instanceof BulkMessage) {
             BulkMessage bulk = (BulkMessage) message;
+            // This is a nice recursive bonus, but when will the client ever send a bulk message? Maybe images?
             for (Message msg : bulk.messages()) {
                 handleMessage(msg);
             }
