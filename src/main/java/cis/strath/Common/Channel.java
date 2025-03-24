@@ -28,14 +28,14 @@ public abstract class Channel {
     }
 
     public void updateTarget(String id, InetSocketAddress address) {
+        LOGGER.info("Updating target for channel " + id);
         this.id = id;
         this.address = address;
     }
 
     @Deprecated
     public Channel(String id, InetSocketAddress address) {
-        this.address = address;
-        this.id = id;
+        updateTarget(id,address);
         try {
             socket = new DatagramSocket(0, Server.getLocalAddress());
             // Not TCP connection/handshake, only provides port and address locking for UDP

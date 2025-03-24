@@ -3,13 +3,11 @@ package cis.strath.Packet;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.InetSocketAddress;
-import java.net.SocketAddress;
 import java.util.function.Consumer;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import cis.strath.Common.CapturePacket;
 import cis.strath.Common.Channel;
 
 public class ResourceClient extends Channel {
@@ -19,12 +17,6 @@ public class ResourceClient extends Channel {
         super(id, addr);
         this.rcManager = manager;
         new Thread(()->onMessageReceived(null)).start();
-    }
-
-    public void sendMessage(CapturePacket unwrappedPacket) {
-        byte[] wrappedPacket = unwrappedPacket.makePackage();
-        DatagramPacket packet = new DatagramPacket(wrappedPacket, wrappedPacket.length, address);
-        this.sendMessage(packet);
     }
 
     private void sendMessage(DatagramPacket packet) {
@@ -37,9 +29,7 @@ public class ResourceClient extends Channel {
     }
 
     public void sendMessage(byte[] data) {
-        CapturePacket unwrappedPacket = new CapturePacket(data, id);
-        byte[] wrappedPacket = unwrappedPacket.makePackage();
-        DatagramPacket packet = new DatagramPacket(wrappedPacket, wrappedPacket.length, address);
+        DatagramPacket packet = new DatagramPacket(data, data.length, address);
         this.sendMessage(packet);
 
     }

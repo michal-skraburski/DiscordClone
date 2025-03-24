@@ -106,9 +106,7 @@ public class GUIBackend implements IClient {
                     LOGGER.info("Got " + event.toString() + " event from server!");
                     return true;
                 }
-
             }
-
             return false;
         }, (IMessage msg) -> {
             ChannelMessage chMsg = (ChannelMessage) msg;
@@ -118,7 +116,7 @@ public class GUIBackend implements IClient {
                 return;
             }
 
-            InetSocketAddress address = new InetSocketAddress(chMsg.getAddress(), chMsg.getPort());
+            InetSocketAddress address = chMsg.getAddress();
             LOGGER.info("Joined channel with my ip address: " + audioPlayer.getAddress());
             audioPlayer.updateTarget(chMsg.getChannelId(), address);
             LOGGER.info("Created audio player with channelID " + chMsg.getChannelId());
@@ -127,7 +125,7 @@ public class GUIBackend implements IClient {
         LOGGER.info("Sending CREATE request to server");
         InetSocketAddress addr = (InetSocketAddress) audioPlayer.getAddress();
         // TODO: Simplify the channelMessage
-        sendMessage(new ChannelMessage(ChannelEvent.CREATE, "-1", addr.getHostName(), addr.getPort()));
+        sendMessage(new ChannelMessage(ChannelEvent.CREATE, "-1", addr));
     }
 
     public void createAudioPlayer(String id) throws IOException {
@@ -152,7 +150,7 @@ public class GUIBackend implements IClient {
                 audioPlayer = null;
                 return;
             }
-            InetSocketAddress address = new InetSocketAddress(chMsg.getAddress(), chMsg.getPort());
+            InetSocketAddress address = chMsg.getAddress();
             audioPlayer.updateTarget(chMsg.getChannelId(), address);
             LOGGER.info("Created audio player");
             ((AudioChannel) audioPlayer).start();
@@ -160,7 +158,7 @@ public class GUIBackend implements IClient {
 
         LOGGER.info("Sending JOIN request to server");
         InetSocketAddress addr = (InetSocketAddress) audioPlayer.getAddress();
-        sendMessage(new ChannelMessage(ChannelEvent.JOIN, id,addr.getHostName(), addr.getPort()));
+        sendMessage(new ChannelMessage(ChannelEvent.JOIN, id, addr));
 
     }
 

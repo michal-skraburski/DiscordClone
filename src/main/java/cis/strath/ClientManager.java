@@ -7,7 +7,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import cis.strath.Common.ChannelEvent;
 import cis.strath.Common.ChannelMessage;
 import cis.strath.Common.Message;
-import cis.strath.Common.SystemMessage;
 import cis.strath.Interface.IChat;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
@@ -25,7 +24,6 @@ public class ClientManager implements IClientManager {
 
     public ClientManager(IChat chat) {
         this.chat = chat;
-        channelServer.run();
     }
 
     public IChat getChat() {
@@ -45,29 +43,26 @@ public class ClientManager implements IClientManager {
     }
 
     private void handleChannelMessage(ChannelMessage message, IClientConnection sender) {
-        boolean bool;
-        InetSocketAddress sockAddr = channelServer.gInetSocketAddress();
-        String addr = sockAddr.getAddress().getHostAddress();
-        LOGGER.info("Received channel message from {}:{}", message.getAddress(), message.getPort());
-        int port = sockAddr.getPort();
+        InetSocketAddress sockAddr;
+        LOGGER.info("Received channel message from {}", message.getAddress());
         switch (message.getEvent()) {
             case CREATE:
                 String chId = String.valueOf(Math.random() * 2000000);
-                channelServer.addChannel(chId, new InetSocketAddress(message.getAddress(), message.getPort()));
-                sender.sendMessage(new ChannelMessage(ChannelEvent.CREATE, chId, addr, port));
+                sockAddr = channelServer.addChannel(chId, message.getAddress());
+                sender.sendMessage(new ChannelMessage(ChannelEvent.CREATE, chId, sockAddr));
                 break;
             case JOIN: // TODO: update after changing handlers
-                bool = channelServer.addClientToChannel(message.getChannelId(),  new InetSocketAddress(message.getAddress(), message.getPort()));
-                if (bool) {
-                    sender.sendMessage(new ChannelMessage(ChannelEvent.JOIN, message.getChannelId(), addr, port));
+                sockAddr = channelServer.addClientToChannel(message.getChannelId(), message.getAddress());
+                if (sockAddr != null) {
+                    sender.sendMessage(new ChannelMessage(ChannelEvent.JOIN, message.getChannelId(),message.getAddress()));
                 } else {
                     sender.sendMessage(new ChannelMessage(ChannelEvent.FAILURE));
                 }
                 break;
             case LEAVE:
-                bool = channelServer.removeClientFromChannel(message.getChannelId(), new InetSocketAddress(message.getAddress(), message.getPort()));
-                if (bool) {
-                    sender.sendMessage(new ChannelMessage(ChannelEvent.LEAVE, message.getChannelId(), addr, port));
+                sockAddr = channelServer.removeClientFromChannel(message.getChannelId(), message.getAddress());
+                if (sockAddr != null) {
+                    sender.sendMessage(new ChannelMessage(ChannelEvent.LEAVE, message.getChannelId(), message.getAddress()));
                 } else {
                     sender.sendMessage(new ChannelMessage(ChannelEvent.FAILURE));
                 }

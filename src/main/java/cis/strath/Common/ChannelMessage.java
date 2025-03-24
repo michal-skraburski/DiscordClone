@@ -1,19 +1,17 @@
 package cis.strath.Common;
 
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+
 public class ChannelMessage extends SystemMessage {
     private String channelId;
-    private int port;
-    private String address;
-
-    public int getPort() {
-        return port;
-    }
+    private InetSocketAddress address;
 
     public ChannelEvent getEvent() {
         return (ChannelEvent) content;
     }
 
-    public String getAddress() {
+    public InetSocketAddress getAddress() {
         return address;
     }
 
@@ -30,10 +28,9 @@ public class ChannelMessage extends SystemMessage {
         this.channelId = channelId;
     }
 
-    public ChannelMessage(ChannelEvent event, String channelId, String address, int port) {
+    public ChannelMessage(ChannelEvent event, String channelId, InetSocketAddress address) {
         super(event);
         this.channelId = channelId;
-        this.port = port;
         this.address = address;
     }
 }

@@ -15,10 +15,15 @@ import org.apache.logging.log4j.Logger;
 
 class MicrophoneCapture implements Runnable {
     // Sample rate, 16-bit, mono, +/- PCM, little-endian
-    AudioFormat format = new AudioFormat(22050, 16, 1, true, false);
-    DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
-    Logger LOGGER = LogManager.getLogger(MicrophoneCapture.class);
-    Consumer<byte[]> consumer;
+    private static final int SAMPLE_RATE = 44100;
+    private static final int FRAME_SIZE = 1; // 2 bytes for 16-bit mono
+    private static final int CHUNK_SIZE = 32; // Size of each audio packet to send
+    private static final int BUFFER_SIZE = SAMPLE_RATE * FRAME_SIZE; // Total buffer size
+
+    private AudioFormat format = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+    private DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
+    private Logger LOGGER = LogManager.getLogger(MicrophoneCapture.class);
+    private Consumer<byte[]> consumer;
 
     public void onAudioData(Consumer<byte[]> consumer) {
         this.consumer = consumer;
@@ -27,18 +32,17 @@ class MicrophoneCapture implements Runnable {
     @Override
     public void run() {
         LOGGER.info("Microphone capture started");
+
         if (!AudioSystem.isLineSupported(info)) {
             System.out.println("Line not supported");
             System.exit(0);
-            // TODO: throw exception
         }
 
-        int bufferSize = (int) format.getSampleRate() * format.getFrameSize();
-        byte[] buffer = new byte[bufferSize];
-
+        byte[] buffer = new byte[BUFFER_SIZE];  // Temporary high-capacity buffer
         TargetDataLine line;
 
         try {
+            // Initialize the microphone line with the chosen format
             line = (TargetDataLine) AudioSystem.getLine(info);
             line.open(format);
             line.start();
@@ -47,15 +51,26 @@ class MicrophoneCapture implements Runnable {
             return;
         }
 
-        int bytesRead = 0;
-        while ((bytesRead = line.read(buffer, 0, buffer.length)) != -1) {
+        LOGGER.info("Microphone line opened and started.");
+
+        // Read data into a high-capacity buffer and split into chunks
+        while (true) {
+            int bytesRead = line.read(buffer, 0, BUFFER_SIZE);
             LOGGER.info("Read " + bytesRead + " bytes");
-            consumer.accept(Arrays.copyOf(buffer, bytesRead));
+
+            if (bytesRead > 0) {
+                // Send data in chunks
+                int offset = 0;
+                while (offset < bytesRead) {
+                    int chunkLength = Math.min(CHUNK_SIZE, bytesRead - offset);
+                    byte[] chunk = Arrays.copyOfRange(buffer, offset, offset + chunkLength);
+                    consumer.accept(chunk); // Pass chunk to consumer (e.g., for transmission)
+                    offset += chunkLength; // Move to the next chunk
+                }
+            }
         }
 
-        line.stop();
-        line.close();
-
+        // Cleanup resources
+        // Though in an infinite loop, you'd use line.stop() and line.close() during shutdown
     }
-
 }

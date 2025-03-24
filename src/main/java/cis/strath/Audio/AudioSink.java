@@ -9,13 +9,17 @@ import javax.sound.sampled.SourceDataLine;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
+
 public class AudioSink {
     private Logger LOGGER = LogManager.getLogger(AudioSink.class);
     private static volatile AudioSink instance;
     private SourceDataLine sourceDataLine;
+    private final ReentrantLock lock = new ReentrantLock();
 
     // Sample rate, 16-bit, mono, +/- PCM, little-endian
-    AudioFormat format = new AudioFormat(22050, 16, 1, true, false);
+    AudioFormat format = new AudioFormat(44100, 16, 1, true, false);
 
     private AudioSink() {
         DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
@@ -44,7 +48,13 @@ public class AudioSink {
             LOGGER.error("Audio line is not open");
             return;
         }
-        sourceDataLine.write(data, 0, data.length);
+        LOGGER.info("Playing audio with length: {}", data.length);
+        lock.lock();
+        try {
+            sourceDataLine.write(data, 0, data.length);
+        }finally {
+            lock.unlock();
+        }
     }
 
     public void close() {
