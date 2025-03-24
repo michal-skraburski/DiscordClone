@@ -18,11 +18,12 @@ public class ChannelServer {
     private static final Logger LOGGER = LogManager.getLogger(ChannelServer.class);
     private DatagramSocket serverSock;
     private InetSocketAddress serverSockAddr;
-    private ConcurrentHashMap<String, RCManager> channelList;
+    private final ConcurrentHashMap<String, RCManager> channelList;
 
     public ChannelServer() {
         channelList = new ConcurrentHashMap<>();
         InetAddress addr;
+        RCManager.setChannelServer(this);
         try {
             addr = InetAddress.getLocalHost();
         } catch (UnknownHostException e) {
@@ -59,6 +60,7 @@ public class ChannelServer {
         byte[] data = packet.getData();
         CapturePacket unwrappedPacket = CapturePacket.unwrapPackage(data);
 
+        assert unwrappedPacket != null;
         if (channelList.containsKey(unwrappedPacket.getTargetChannelId())) {
             RCManager rcMan = channelList.get(unwrappedPacket.getTargetChannelId());
             rcMan.broadcast(unwrappedPacket, packet.getSocketAddress());
@@ -66,24 +68,26 @@ public class ChannelServer {
     }
 
     public void run() {
+        new Thread(() -> {
+            try {
+                byte[] buffer = new byte[44100*16];
+                DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
 
-        try {
-            byte[] buffer = new byte[1024];
-            DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
-
-            while (true) {
-                serverSock.receive(packet);
-                // Process the received packet
-                handlePacket(packet);
+                while (true) {
+                    serverSock.receive(packet);
+                    // Process the received packet
+                    handlePacket(packet);
+                }
+            } catch (IOException e) {
+                LOGGER.error("Error in ChannelServer run method", e);
             }
-        } catch (IOException e) {
-            LOGGER.error("Error in ChannelServer run method", e);
-        }
+        });
+
     }
 
     public boolean removeClientFromChannel(String channelId, InetSocketAddress address) {
 
-        if (channelList.contains(channelId)) {
+        if (channelList.containsKey(channelId)) {
             RCManager rcManager = channelList.get(channelId);
             // TODO: The user may not be in the client collection, add a better handler
             rcManager.removeClient(address);
@@ -95,7 +99,7 @@ public class ChannelServer {
     }
 
     public boolean addClientToChannel(String channelId, InetSocketAddress address) {
-        if (channelList.contains(channelId)) {
+        if (channelList.containsKey(channelId)) {
             RCManager rcManager = channelList.get(channelId);
             // TODO: The user may already be in the client collection, add better handler
             rcManager.addClient(address, new ResourceClient(channelId, address));

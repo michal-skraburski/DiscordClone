@@ -4,6 +4,7 @@ import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.concurrent.ConcurrentHashMap;
 
+import cis.strath.Common.ChannelEvent;
 import cis.strath.Common.ChannelMessage;
 import cis.strath.Common.Message;
 import cis.strath.Common.SystemMessage;
@@ -21,6 +22,7 @@ public class ClientManager implements IClientManager {
 
     public ClientManager(IChat chat) {
         this.chat = chat;
+        channelServer.run();
     }
 
     public IChat getChat() {
@@ -41,24 +43,29 @@ public class ClientManager implements IClientManager {
 
     private void handleChannelMessage(ChannelMessage message, IClientConnection sender) {
         boolean bool;
+        InetSocketAddress sockAddr = channelServer.gInetSocketAddress();
+        String addr = sockAddr.getAddress().getHostAddress();
+        int port = sockAddr.getPort();
         switch (message.getEvent()) {
             case CREATE:
-                channelServer.addChannel(message.getChannelId(), sender.getAddress());
+                String chId = String.valueOf(Math.random() * 2000000);
+                channelServer.addChannel(chId, sender.getAddress());
+                sender.sendMessage(new ChannelMessage(ChannelEvent.CREATE, chId, addr, port));
                 break;
             case JOIN: // TODO: update after changing handlers
                 bool = channelServer.addClientToChannel(message.getChannelId(), sender.getAddress());
                 if (bool) {
-                    sender.sendMessage(new SystemMessage("You have joined the channel"));
+                    sender.sendMessage(new ChannelMessage(ChannelEvent.JOIN, message.getChannelId(), addr, port));
                 } else {
-                    sender.sendMessage(new SystemMessage("Failed to join the channel"));
+                    sender.sendMessage(new ChannelMessage(ChannelEvent.FAILURE));
                 }
                 break;
             case LEAVE:
                 bool = channelServer.removeClientFromChannel(message.getChannelId(), sender.getAddress());
                 if (bool) {
-                    sender.sendMessage(new SystemMessage("You have left the channel"));
+                    sender.sendMessage(new ChannelMessage(ChannelEvent.LEAVE, message.getChannelId(), addr, port));
                 } else {
-                    sender.sendMessage(new SystemMessage("Failed to leave the channel"));
+                    sender.sendMessage(new ChannelMessage(ChannelEvent.FAILURE));
                 }
                 break;
         }

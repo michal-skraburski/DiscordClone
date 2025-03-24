@@ -91,13 +91,47 @@ public class GUIBackend implements IClient {
         return new Message(identity, content);
     }
 
+    public void createAudioPlayer() throws IOException {
+        if (waitingForResponse == null) {
+            throw new IOException("No message manager found");
+        }
+        LOGGER.info("Creating audio player");
+        waitingForResponse.on((IMessage msg) -> {
+            if (msg instanceof ChannelMessage chMsg) {
+                ChannelEvent event = chMsg.getEvent();
+                // TODO: Expand on possible responses
+                if (event == ChannelEvent.CREATE || event == ChannelEvent.FAILURE) {
+                    LOGGER.info("Got ", event.toString(), " event from server!");
+                    return true;
+                }
+
+            }
+
+            return false;
+        }, (IMessage msg) -> {
+            ChannelMessage chMsg = (ChannelMessage) msg;
+            if (chMsg.getEvent() == ChannelEvent.FAILURE) {
+                LOGGER.error("Failed to join channel");
+                return;
+            }
+            InetSocketAddress address = new InetSocketAddress(chMsg.getAddress(), chMsg.getPort());
+            audioPlayer = new AudioChannel(chMsg.getChannelId(), address);
+            LOGGER.info("Created audio player with channelID", chMsg.getChannelId());
+        });
+        LOGGER.info("Sending CREATE request to server");
+        sendMessage(new ChannelMessage(ChannelEvent.CREATE, "-1"));
+    }
+
     public void createAudioPlayer(String id) throws IOException {
         if (waitingForResponse == null) {
             throw new IOException("No message manager found");
         }
+
         waitingForResponse.on((IMessage msg) -> {
-            if (msg instanceof ChannelMessage) {
-                if (((ChannelMessage) msg).compile() == ChannelEvent.CREATE) {
+            if (msg instanceof ChannelMessage chMsg) {
+                ChannelEvent event = chMsg.getEvent();
+                if (event == ChannelEvent.JOIN || event == ChannelEvent.FAILURE) { // TODO: Expand on possible response
+                    LOGGER.info("Got ", event.toString(), " event from server!");
                     return true;
                 }
             }
@@ -105,11 +139,19 @@ public class GUIBackend implements IClient {
             return false;
         }, (IMessage msg) -> {
             ChannelMessage chMsg = (ChannelMessage) msg;
+            if (chMsg.getEvent() == ChannelEvent.FAILURE) {
+                LOGGER.error("Failed to join channel");
+                return;
+            }
             InetSocketAddress address = new InetSocketAddress(chMsg.getAddress(), chMsg.getPort());
             audioPlayer = new AudioChannel(chMsg.getChannelId(), address);
+            LOGGER.info("Created audio player");
+
         });
 
-        sendMessage(new ChannelMessage(ChannelEvent.CREATE, "-1"));
+        LOGGER.info("Sending JOIN request to server");
+        sendMessage(new ChannelMessage(ChannelEvent.JOIN, id));
+
     }
 
     @Override
@@ -140,11 +182,13 @@ public class GUIBackend implements IClient {
                     if (msg instanceof IMessage) {
 
                         if (waitingForResponse.isWaiting()) {
+                            LOGGER.info("Found Waiting for response");
                             Consumer<IMessage> response = waitingForResponse.findMatch((IMessage) msg);
                             if (response != null) {
                                 response.accept((IMessage) msg);
                                 continue;
                             }
+                            LOGGER.info("Response accepted");
                         }
                         if (msg instanceof BulkMessage) {
                             List<Message> msgs = ((BulkMessage) msg).messages();

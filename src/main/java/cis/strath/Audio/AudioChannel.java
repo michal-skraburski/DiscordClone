@@ -40,7 +40,27 @@ public class AudioChannel extends Channel {
 
     @Override
     public void onMessageReceived(Consumer<Channel> fn) {
-        throw new UnsupportedOperationException("Unimplemented method 'onMessageReceived'");
+        if (socket == null || socket.isClosed()) {
+            return;
+        }
+
+        try {
+            byte[] buffer = new byte[44100 * 16];
+            DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+
+            while (true) {
+                socket.receive(packet);
+                CapturePacket capturePacket = CapturePacket.unwrapPackage(packet.getData());
+                if (capturePacket.getTargetChannelId() != id) {
+                    continue;
+                }
+                byte[] audioData = capturePacket.getPacket();
+                sink.playAudio(audioData);
+            }
+        } catch (IOException e) {
+            LOGGER.error("Error in AudioChannel run method", e);
+        }
+
     }
 
     @Override

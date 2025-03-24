@@ -1,11 +1,14 @@
 package cis.strath.GUI;
 
+import java.nio.channels.Channel;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+import cis.strath.Common.ChannelEvent;
+import cis.strath.Common.ChannelMessage;
 import cis.strath.Interface.IMessage;
 
 public class MessageAwaitManager {
@@ -28,10 +31,11 @@ public class MessageAwaitManager {
     }
 
     public boolean isWaiting() {
-        return waitingList.size() > 0;
+        return !waitingList.isEmpty();
     }
 
     public void on(Function<IMessage, Boolean> x, Consumer<IMessage> y) {
         waitingList.put(x, y);
     }
+
 }

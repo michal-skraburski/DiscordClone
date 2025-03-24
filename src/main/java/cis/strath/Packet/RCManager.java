@@ -3,6 +3,7 @@ package cis.strath.Packet;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.logging.log4j.LogManager;
@@ -35,13 +36,13 @@ public class RCManager {
         clients.remove(clientAddress);
         LOGGER.info("Client removed: " + clientAddress + ". Total clients: " + clients.size());
 
-        if (clients.size() == 0) {
+        if (clients.isEmpty()) {
             channelServer.removeChannel(channelId);
         }
     }
 
     public void broadcast(CapturePacket packet, SocketAddress sender) {
-        if (packet.getTargetChannelId() != channelId) {
+        if (!Objects.equals(packet.getTargetChannelId(), channelId)) {
             String f = String.format("Error packet arrived in case of wrong channel id, have %d, received %d",
                     channelId, packet.getTargetChannelId());
             LOGGER.error(f);

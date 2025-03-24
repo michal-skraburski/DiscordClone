@@ -69,10 +69,11 @@ public class ClientConnection implements IClientConnection {
             sendMessage(new BulkMessage(chatHistory));
             clientManager.broadcast(new SystemMessage("New user joined the channel: " + identity.username()), this);
 
-            Message message;
+            IMessage message;
             try {
-                while ((message = (Message) in.readObject()) != null) {
-                    System.out.println("Received from " + identity.username() + ": " + message.content());
+                while ((message = (IMessage) in.readObject()) != null) {
+                    // System.out.println("Received from " + identity.username() + ": " +
+                    // message.content());
                     clientManager.broadcast(message, this);
                 }
             } catch (ClassNotFoundException e) {

@@ -47,10 +47,10 @@ public class ChatGUI extends Application {
         messageInput.setPromptText("Enter your message here...");
 
         HBox.setHgrow(messageInput, Priority.ALWAYS);
-        messageInput.setOnAction(e -> sendMessage());
+        messageInput.setOnAction(e -> handleUserSend());
 
         Button sendButton = new Button("Send");
-        sendButton.setOnAction(e -> sendMessage());
+        sendButton.setOnAction(e -> handleUserSend());
 
         HBox bottomBox = new HBox(5, messageInput, sendButton);
         BorderPane root = new BorderPane();
@@ -82,6 +82,34 @@ public class ChatGUI extends Application {
 
         primaryStage.show();
 
+    }
+
+    private void handleUserSend() {
+        String content = messageInput.getText().trim();
+        if (content.startsWith("/")) { // This is a command
+            content = content.substring(1);
+            String[] args = content.split(" "); // [0] is command
+            LOGGER.info("Command: ", args[0]);
+            try {
+                switch (args[0]) {
+                    case "createChannel":
+                        client.createAudioPlayer();
+                        break;
+                    case "joinChannel":
+                        if (args.length > 1) {
+                            LOGGER.info("Joining channel: ", args[1]);
+                            client.createAudioPlayer(args[1]);
+                        } else {
+                            showError("No id passed", new Exception());
+                        }
+                        break;
+                }
+            } catch (IOException e) {
+                LOGGER.error("Error trying to start an AudioPlayer", e);
+            }
+        } else {
+            sendMessage();
+        }
     }
 
     /**

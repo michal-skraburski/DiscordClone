@@ -21,8 +21,19 @@ public class ChannelMessage extends SystemMessage {
         return channelId;
     }
 
+    public ChannelMessage(ChannelEvent event) {
+        super(event);
+    }
+
     public ChannelMessage(ChannelEvent event, String channelId) {
         super(event);
         this.channelId = channelId;
+    }
+
+    public ChannelMessage(ChannelEvent event, String channelId, String address, int port) {
+        super(event);
+        this.channelId = channelId;
+        this.port = port;
+        this.address = address;
     }
 }

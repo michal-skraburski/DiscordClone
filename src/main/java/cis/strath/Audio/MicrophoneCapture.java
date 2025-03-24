@@ -14,8 +14,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 class MicrophoneCapture implements Runnable {
-    // Sample rate, 16-bit, stereo, +/- PCM, little-endian
-    AudioFormat format = new AudioFormat(44100, 16, 2, true, false);
+    // Sample rate, 16-bit, mono, +/- PCM, little-endian
+    AudioFormat format = new AudioFormat(44100, 16, 1, true, false);
     DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
     Logger LOGGER = LogManager.getLogger(MicrophoneCapture.class);
     Consumer<byte[]> consumer;

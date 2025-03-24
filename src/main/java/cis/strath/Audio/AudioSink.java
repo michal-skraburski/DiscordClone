@@ -14,8 +14,8 @@ public class AudioSink {
     private static volatile AudioSink instance;
     private SourceDataLine sourceDataLine;
 
-    // Sample rate, 16-bit, stereo, +/- PCM, little-endian
-    AudioFormat format = new AudioFormat(44100, 16, 2, true, false);
+    // Sample rate, 16-bit, mono, +/- PCM, little-endian
+    AudioFormat format = new AudioFormat(44100, 16, 1, true, false);
 
     private AudioSink() {
         DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
