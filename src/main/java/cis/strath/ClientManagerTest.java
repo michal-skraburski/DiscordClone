@@ -17,7 +17,7 @@ public class ClientManagerTest {
 
     public static void main(String[] args) throws Exception {
         IChat chat = new Chat();
-        IClientManager clientManager = new ClientManager(chat);
+        IClientManager clientManager = new BadClientManager(chat);
 
         new Thread(() -> {
             try (ServerSocket server = new ServerSocket(SERVER_PORT)) {
