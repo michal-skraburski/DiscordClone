@@ -15,7 +15,7 @@ import org.apache.logging.log4j.Logger;
 
 class MicrophoneCapture implements Runnable {
     // Sample rate, 16-bit, mono, +/- PCM, little-endian
-    AudioFormat format = new AudioFormat(44100, 16, 1, true, false);
+    AudioFormat format = new AudioFormat(22050, 16, 1, true, false);
     DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
     Logger LOGGER = LogManager.getLogger(MicrophoneCapture.class);
     Consumer<byte[]> consumer;
@@ -26,6 +26,7 @@ class MicrophoneCapture implements Runnable {
 
     @Override
     public void run() {
+        LOGGER.info("Microphone capture started");
         if (!AudioSystem.isLineSupported(info)) {
             System.out.println("Line not supported");
             System.exit(0);
@@ -39,6 +40,8 @@ class MicrophoneCapture implements Runnable {
 
         try {
             line = (TargetDataLine) AudioSystem.getLine(info);
+            line.open(format);
+            line.start();
         } catch (LineUnavailableException e) {
             e.printStackTrace();
             return;
@@ -46,6 +49,7 @@ class MicrophoneCapture implements Runnable {
 
         int bytesRead = 0;
         while ((bytesRead = line.read(buffer, 0, buffer.length)) != -1) {
+            LOGGER.info("Read " + bytesRead + " bytes");
             consumer.accept(Arrays.copyOf(buffer, bytesRead));
         }
 

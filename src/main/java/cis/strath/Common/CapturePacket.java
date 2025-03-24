@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -14,6 +15,7 @@ import org.apache.logging.log4j.Logger;
 public class CapturePacket {
     private String targetChannelId;
     private byte[] packet;
+    private int packetLength;
     private static final Logger LOGGER = LogManager.getLogger(CapturePacket.class);
 
     public byte[] getPacket() {
@@ -26,6 +28,7 @@ public class CapturePacket {
 
     public CapturePacket(byte[] packet, String targetChannelId) {
         this.packet = packet;
+        this.packetLength = packet.length;
         this.targetChannelId = targetChannelId;
     }
 
@@ -38,7 +41,9 @@ public class CapturePacket {
 
         try {
             targetChannelId = dataInputStream.readUTF();
+            LOGGER.info("Target channel id is {}, with length {} ", targetChannelId, targetChannelId.getBytes().length);
             int length = dataInputStream.readInt();
+            LOGGER.info("Packet length is {}", length);
 
             packet = new byte[length];
             dataInputStream.readFully(packet);
@@ -54,16 +59,20 @@ public class CapturePacket {
     public byte[] makePackage() {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         DataOutputStream dataOutputStream = new DataOutputStream(baos);
+        LOGGER.info("DOS size: {}", dataOutputStream.size());
 
         try {
             dataOutputStream.writeUTF(targetChannelId);
+            LOGGER.info("DOS size: {}", dataOutputStream.size());
         } catch (IOException e) {
             LOGGER.error("Error writing targetChannelId into packet stream", e);
             return null;
         }
 
         try {
+            LOGGER.info("Writing packet length {}", packet.length);
             dataOutputStream.writeInt(packet.length);
+            LOGGER.info("DOS size: {}", dataOutputStream.size());
         } catch (IOException e) {
             LOGGER.error("Error writing packet length into packet stream", e);
             return null;
@@ -71,6 +80,7 @@ public class CapturePacket {
 
         try {
             dataOutputStream.write(packet);
+            LOGGER.info("DOS size: {}", dataOutputStream.size());
         } catch (IOException e) {
             LOGGER.error("Error writing byte array into packet stream", e);
             return null;

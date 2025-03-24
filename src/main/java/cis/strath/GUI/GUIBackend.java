@@ -5,6 +5,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketAddress;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -96,12 +97,13 @@ public class GUIBackend implements IClient {
             throw new IOException("No message manager found");
         }
         LOGGER.info("Creating audio player");
+        audioPlayer = new AudioChannel();
         waitingForResponse.on((IMessage msg) -> {
             if (msg instanceof ChannelMessage chMsg) {
                 ChannelEvent event = chMsg.getEvent();
                 // TODO: Expand on possible responses
                 if (event == ChannelEvent.CREATE || event == ChannelEvent.FAILURE) {
-                    LOGGER.info("Got ", event.toString(), " event from server!");
+                    LOGGER.info("Got " + event.toString() + " event from server!");
                     return true;
                 }
 
@@ -112,26 +114,32 @@ public class GUIBackend implements IClient {
             ChannelMessage chMsg = (ChannelMessage) msg;
             if (chMsg.getEvent() == ChannelEvent.FAILURE) {
                 LOGGER.error("Failed to join channel");
+                audioPlayer = null;
                 return;
             }
+
             InetSocketAddress address = new InetSocketAddress(chMsg.getAddress(), chMsg.getPort());
-            audioPlayer = new AudioChannel(chMsg.getChannelId(), address);
-            LOGGER.info("Created audio player with channelID", chMsg.getChannelId());
+            LOGGER.info("Joined channel with my ip address: " + audioPlayer.getAddress());
+            audioPlayer.updateTarget(chMsg.getChannelId(), address);
+            LOGGER.info("Created audio player with channelID " + chMsg.getChannelId());
+            ((AudioChannel) audioPlayer).start();
         });
         LOGGER.info("Sending CREATE request to server");
-        sendMessage(new ChannelMessage(ChannelEvent.CREATE, "-1"));
+        InetSocketAddress addr = (InetSocketAddress) audioPlayer.getAddress();
+        // TODO: Simplify the channelMessage
+        sendMessage(new ChannelMessage(ChannelEvent.CREATE, "-1", addr.getHostName(), addr.getPort()));
     }
 
     public void createAudioPlayer(String id) throws IOException {
         if (waitingForResponse == null) {
             throw new IOException("No message manager found");
         }
-
+        audioPlayer = new AudioChannel();
         waitingForResponse.on((IMessage msg) -> {
             if (msg instanceof ChannelMessage chMsg) {
                 ChannelEvent event = chMsg.getEvent();
                 if (event == ChannelEvent.JOIN || event == ChannelEvent.FAILURE) { // TODO: Expand on possible response
-                    LOGGER.info("Got ", event.toString(), " event from server!");
+                    LOGGER.info("Got " + event.toString() + " event from server!");
                     return true;
                 }
             }
@@ -141,16 +149,18 @@ public class GUIBackend implements IClient {
             ChannelMessage chMsg = (ChannelMessage) msg;
             if (chMsg.getEvent() == ChannelEvent.FAILURE) {
                 LOGGER.error("Failed to join channel");
+                audioPlayer = null;
                 return;
             }
             InetSocketAddress address = new InetSocketAddress(chMsg.getAddress(), chMsg.getPort());
-            audioPlayer = new AudioChannel(chMsg.getChannelId(), address);
+            audioPlayer.updateTarget(chMsg.getChannelId(), address);
             LOGGER.info("Created audio player");
-
+            ((AudioChannel) audioPlayer).start();
         });
 
         LOGGER.info("Sending JOIN request to server");
-        sendMessage(new ChannelMessage(ChannelEvent.JOIN, id));
+        InetSocketAddress addr = (InetSocketAddress) audioPlayer.getAddress();
+        sendMessage(new ChannelMessage(ChannelEvent.JOIN, id,addr.getHostName(), addr.getPort()));
 
     }
 

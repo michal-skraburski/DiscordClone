@@ -13,10 +13,13 @@ import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
 import cis.strath.Interface.IMessage;
 import cis.strath.Packet.ChannelServer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ClientManager implements IClientManager {
     // TODO: Take the this class out for an easy mark
     private final ConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new ConcurrentHashMap<>();
+    private final static Logger LOGGER = LogManager.getLogger(ClientManager.class);
     private final static ChannelServer channelServer = new ChannelServer();
     private final IChat chat;
 
@@ -45,15 +48,16 @@ public class ClientManager implements IClientManager {
         boolean bool;
         InetSocketAddress sockAddr = channelServer.gInetSocketAddress();
         String addr = sockAddr.getAddress().getHostAddress();
+        LOGGER.info("Received channel message from {}:{}", message.getAddress(), message.getPort());
         int port = sockAddr.getPort();
         switch (message.getEvent()) {
             case CREATE:
                 String chId = String.valueOf(Math.random() * 2000000);
-                channelServer.addChannel(chId, sender.getAddress());
+                channelServer.addChannel(chId, new InetSocketAddress(message.getAddress(), message.getPort()));
                 sender.sendMessage(new ChannelMessage(ChannelEvent.CREATE, chId, addr, port));
                 break;
             case JOIN: // TODO: update after changing handlers
-                bool = channelServer.addClientToChannel(message.getChannelId(), sender.getAddress());
+                bool = channelServer.addClientToChannel(message.getChannelId(),  new InetSocketAddress(message.getAddress(), message.getPort()));
                 if (bool) {
                     sender.sendMessage(new ChannelMessage(ChannelEvent.JOIN, message.getChannelId(), addr, port));
                 } else {
@@ -61,7 +65,7 @@ public class ClientManager implements IClientManager {
                 }
                 break;
             case LEAVE:
-                bool = channelServer.removeClientFromChannel(message.getChannelId(), sender.getAddress());
+                bool = channelServer.removeClientFromChannel(message.getChannelId(), new InetSocketAddress(message.getAddress(), message.getPort()));
                 if (bool) {
                     sender.sendMessage(new ChannelMessage(ChannelEvent.LEAVE, message.getChannelId(), addr, port));
                 } else {

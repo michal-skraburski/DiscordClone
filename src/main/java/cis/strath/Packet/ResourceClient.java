@@ -14,9 +14,11 @@ import cis.strath.Common.Channel;
 
 public class ResourceClient extends Channel {
     private static final Logger LOGGER = LogManager.getLogger(ResourceClient.class);
-
-    public ResourceClient(String id, InetSocketAddress addr) {
+    private final RCManager rcManager;
+    public ResourceClient(String id, InetSocketAddress addr, RCManager manager) {
         super(id, addr);
+        this.rcManager = manager;
+        new Thread(()->onMessageReceived(null)).start();
     }
 
     public void sendMessage(CapturePacket unwrappedPacket) {
@@ -27,6 +29,7 @@ public class ResourceClient extends Channel {
 
     private void sendMessage(DatagramPacket packet) {
         try {
+            LOGGER.info("Sending message to " + address);
             socket.send(packet);
         } catch (IOException e) {
             LOGGER.error("Error while trying to send a packet", e);
@@ -38,16 +41,14 @@ public class ResourceClient extends Channel {
         byte[] wrappedPacket = unwrappedPacket.makePackage();
         DatagramPacket packet = new DatagramPacket(wrappedPacket, wrappedPacket.length, address);
         this.sendMessage(packet);
+
     }
 
-    public SocketAddress getAddress() {
-        return socket.getRemoteSocketAddress();
-    }
+
 
     @Override
     public void onMessageReceived(Consumer<Channel> fn) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'onMessageReceived'");
+
     }
 
     @Override

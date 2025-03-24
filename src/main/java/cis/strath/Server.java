@@ -1,9 +1,7 @@
 package cis.strath;
 
 import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
+import java.net.*;
 import java.util.UUID;
 
 import org.apache.logging.log4j.LogManager;
@@ -26,6 +24,16 @@ public class Server implements IServer {
         this.port = port;
         this.chat = new Chat();
         this.clientManager = new ClientManager(chat);
+    }
+
+    public static InetAddress getLocalAddress()  {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress("google.com", 80));
+            return socket.getLocalAddress();
+        } catch (IOException e) {
+            LOGGER.error(e);
+        }
+        return null;
     }
 
     @Override

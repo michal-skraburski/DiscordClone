@@ -42,6 +42,7 @@ public class RCManager {
     }
 
     public void broadcast(CapturePacket packet, SocketAddress sender) {
+        LOGGER.info("Broadcasting packet " + packet.getPacket().length);
         if (!Objects.equals(packet.getTargetChannelId(), channelId)) {
             String f = String.format("Error packet arrived in case of wrong channel id, have %d, received %d",
                     channelId, packet.getTargetChannelId());

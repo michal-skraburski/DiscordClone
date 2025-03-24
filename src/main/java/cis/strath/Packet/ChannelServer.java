@@ -1,14 +1,10 @@
 package cis.strath.Packet;
 
 import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.SocketException;
-import java.net.UnknownHostException;
+import java.net.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import cis.strath.Server;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -22,22 +18,22 @@ public class ChannelServer {
 
     public ChannelServer() {
         channelList = new ConcurrentHashMap<>();
-        InetAddress addr;
-        RCManager.setChannelServer(this);
-        try {
-            addr = InetAddress.getLocalHost();
-        } catch (UnknownHostException e) {
-            LOGGER.error("Error getting the LocalHost ip", e);
+        InetAddress addr = (InetAddress) Server.getLocalAddress();;
+        if (addr == null) {
+            LOGGER.error("No local address found, no internet connection?");
             return;
         }
+        RCManager.setChannelServer(this);
         // Port 0 should be able to get any available port.
-        serverSockAddr = new InetSocketAddress(addr, 0);
         try {
-            serverSock = new DatagramSocket(serverSockAddr);
+            serverSock = new DatagramSocket(0, addr);
+            serverSockAddr = (InetSocketAddress) serverSock.getLocalSocketAddress();
+            LOGGER.info("ChannelServer listening on " + serverSockAddr.getAddress().getHostAddress() + ":" + serverSockAddr.getPort());
         } catch (SocketException e) {
             LOGGER.error("Error binding the address to socket", e);
             return;
         }
+        this.run();
     }
 
     public InetSocketAddress gInetSocketAddress() {
@@ -46,7 +42,7 @@ public class ChannelServer {
 
     public void addChannel(String channelId, InetSocketAddress sockAddr) {
         RCManager rcManager = new RCManager(channelId);
-        rcManager.addClient(sockAddr, new ResourceClient(channelId, sockAddr));
+        rcManager.addClient(sockAddr, new ResourceClient(channelId, sockAddr, rcManager));
 
         channelList.put(channelId, rcManager);
 
@@ -70,18 +66,19 @@ public class ChannelServer {
     public void run() {
         new Thread(() -> {
             try {
-                byte[] buffer = new byte[44100*16];
+                byte[] buffer = new byte[44500]; // WARN: arbitrary
                 DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
 
                 while (true) {
                     serverSock.receive(packet);
+                    LOGGER.info("Received packet from " + packet.getSocketAddress());
                     // Process the received packet
                     handlePacket(packet);
                 }
             } catch (IOException e) {
                 LOGGER.error("Error in ChannelServer run method", e);
             }
-        });
+        }).start();
 
     }
 
@@ -102,7 +99,7 @@ public class ChannelServer {
         if (channelList.containsKey(channelId)) {
             RCManager rcManager = channelList.get(channelId);
             // TODO: The user may already be in the client collection, add better handler
-            rcManager.addClient(address, new ResourceClient(channelId, address));
+            rcManager.addClient(address, new ResourceClient(channelId, address, rcManager));
             return true;
         } else {
             return false;
