@@ -17,13 +17,14 @@ import cis.strath.Common.Channel;
 public class AudioChannel extends Channel {
     private static final Logger LOGGER = LogManager.getLogger(AudioChannel.class);
     private final AudioSink sink;
+    private final int CHUNK_SIZE = AudioPreset.CHUNK_SIZE;
     private final BlockingQueue<byte[]> packetQueue = new LinkedBlockingQueue<>();
 
-    public AudioChannel()  {
+    public AudioChannel() {
         super();
         sink = AudioSink.getInstance();
         try {
-            //this.socket.setReceiveBufferSize(32768);
+            // this.socket.setReceiveBufferSize(32768);
             this.socket.setReuseAddress(true);
         } catch (SocketException e) {
             throw new RuntimeException(e);
@@ -31,29 +32,37 @@ public class AudioChannel extends Channel {
 
     }
 
-//    public AudioChannel(String id, InetSocketAddress address) {
-//        super(id, address);
-//        sink = AudioSink.getInstance();
-//        this.start();
-//    }
+    // public AudioChannel(String id, InetSocketAddress address) {
+    // super(id, address);
+    // sink = AudioSink.getInstance();
+    // this.start();
+    // }
 
     public void start() {
         MicrophoneCapture microphoneCapture = new MicrophoneCapture();
         microphoneCapture.onAudioData(this::sendAudioData);
         LOGGER.info("Audio channel started");
         new Thread(microphoneCapture).start();
-        new Thread(()->onMessageReceived(null)).start();
-//        new Thread(()-> {
-//            try {
-//                while (true) {
-//                    byte[] data = packetQueue.take();
-//                    //Thread.sleep(1);
-//                    processChunks(data);
-//                }
-//            } catch (InterruptedException e) {
-//                throw new RuntimeException(e);
-//            }
-//        }).start();
+        new Thread(() -> onMessageReceived(null)).start();
+        new Thread(() -> {
+            try {
+                while (true) {
+                    byte[] data = packetQueue.take();
+                    long time = System.nanoTime();
+                    processChunks(data);
+                    long newTime = System.nanoTime();
+                    // LOGGER.warn("Time taken: " + (newTime - time));
+                    // LOGGER.warn("Time taken: " + (long) ((0.36) - ((newTime - time) / 1e+6)));
+                    // Thread.sleep((long) (0.36), (int) (newTime - time));
+                    // LOGGER.warn("Time taken: {} ", newTime - time);
+                    // LOGGER.warn("Processed audio packet of size {}", data.length);
+                    // LOGGER.warn("Pakcet queue size: {}", packetQueue.size());
+
+                }
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }).start();
     }
 
     public void sendAudioData(byte[] data) {
@@ -74,7 +83,7 @@ public class AudioChannel extends Channel {
             return;
         }
         try {
-            byte[] buffer = new byte[32]; // Use a smaller buffer for chunking
+            byte[] buffer = new byte[CHUNK_SIZE]; // Use a smaller buffer for chunking
             DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
             LOGGER.info("Listening for audio packet on address " + socket.getLocalSocketAddress());
 
@@ -85,7 +94,7 @@ public class AudioChannel extends Channel {
                 // Only handle the part of the data that was actually received
                 byte[] audioData = trimBuffer(packet.getData(), packet.getLength());
                 processChunks(audioData);
-                //packetQueue.add(audioData);
+                // packetQueue.add(audioData);
             }
         } catch (IOException e) {
             LOGGER.error("Error in AudioChannel onMessageReceived method", e);
@@ -114,7 +123,7 @@ public class AudioChannel extends Channel {
      * @param data The raw audio data received in the packet
      */
     private void processChunks(byte[] data) {
-        int chunkSize = 32; // Define the desired chunk size
+        int chunkSize = CHUNK_SIZE; // Define the desired chunk size
         int offset = 0;
 
         while (offset < data.length) {

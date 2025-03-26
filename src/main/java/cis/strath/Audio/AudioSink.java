@@ -19,7 +19,7 @@ public class AudioSink {
     private final ReentrantLock lock = new ReentrantLock();
 
     // Sample rate, 16-bit, mono, +/- PCM, little-endian
-    AudioFormat format = new AudioFormat(44100, 16, 1, true, false);
+    AudioFormat format = AudioPreset.format;
 
     private AudioSink() {
         DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
@@ -52,7 +52,7 @@ public class AudioSink {
         lock.lock();
         try {
             sourceDataLine.write(data, 0, data.length);
-        }finally {
+        } finally {
             lock.unlock();
         }
     }

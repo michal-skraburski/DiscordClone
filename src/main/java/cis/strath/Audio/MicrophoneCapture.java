@@ -15,9 +15,9 @@ import org.apache.logging.log4j.Logger;
 
 class MicrophoneCapture implements Runnable {
     // Sample rate, 16-bit, mono, +/- PCM, little-endian
-    private static final int SAMPLE_RATE = 44100;
-    private static final int FRAME_SIZE = 1; // 2 bytes for 16-bit mono
-    private static final int CHUNK_SIZE = 32; // Size of each audio packet to send
+    private static final int SAMPLE_RATE = (int) AudioPreset.format.getSampleRate();
+    private static final int FRAME_SIZE = 2; // 2 bytes for 16-bit mono
+    private static final int CHUNK_SIZE = AudioPreset.CHUNK_SIZE; // Size of each audio packet to send
     private static final int BUFFER_SIZE = SAMPLE_RATE * FRAME_SIZE; // Total buffer size
 
     private AudioFormat format = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
@@ -38,7 +38,7 @@ class MicrophoneCapture implements Runnable {
             System.exit(0);
         }
 
-        byte[] buffer = new byte[BUFFER_SIZE];  // Temporary high-capacity buffer
+        byte[] buffer = new byte[BUFFER_SIZE]; // Temporary high-capacity buffer
         TargetDataLine line;
 
         try {
@@ -71,6 +71,7 @@ class MicrophoneCapture implements Runnable {
         }
 
         // Cleanup resources
-        // Though in an infinite loop, you'd use line.stop() and line.close() during shutdown
+        // Though in an infinite loop, you'd use line.stop() and line.close() during
+        // shutdown
     }
 }
