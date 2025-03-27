@@ -32,7 +32,7 @@ public class Server implements IServer {
         this.whiteboard = new WhiteboardState();
     }
 
-    public static InetAddress getLocalAddress()  {
+    public static InetAddress getLocalAddress() {
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress("google.com", 80));
             return socket.getLocalAddress();
@@ -59,9 +59,9 @@ public class Server implements IServer {
 
                 IClientConnection clientConnection = new ClientConnection(clientSocket, clientManager);
                 clientManager.addClient((InetSocketAddress) clientSocket.getRemoteSocketAddress(), clientConnection);
-                
+
                 sendWhiteboardState(clientConnection);
-                
+
                 new Thread(clientConnection).start();
             }
         } catch (IOException e) {
@@ -78,7 +78,8 @@ public class Server implements IServer {
                 }
             }
             Identity serverIdentity = new Identity("Server");
-            WhiteboardMessage message = new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, state, serverIdentity);
+            WhiteboardMessage message = new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, state,
+                    serverIdentity);
             client.sendMessage(message);
         } catch (IOException e) {
             LOGGER.error("Failed to send whiteboard state to client", e);
@@ -92,7 +93,8 @@ public class Server implements IServer {
                 broadcastWhiteboardMessage(message, sender);
                 break;
             case DRAW_LINE:
-                whiteboard.drawLine(message.getX1(), message.getY1(), message.getX2(), message.getY2(), message.getColor());
+                whiteboard.drawLine(message.getX1(), message.getY1(), message.getX2(), message.getY2(),
+                        message.getColor());
                 broadcastWhiteboardMessage(message, sender);
                 break;
             case CLEAR:

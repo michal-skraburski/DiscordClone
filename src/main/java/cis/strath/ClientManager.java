@@ -6,9 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import cis.strath.Common.ChannelEvent;
 import cis.strath.Common.ChannelMessage;
-import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 import cis.strath.Common.WhiteboardMessage;
 import cis.strath.Common.Message;
 import cis.strath.Interface.IChat;
@@ -91,6 +89,7 @@ public class ClientManager implements IClientManager {
             return;
         }
         List<IClientConnection> clientsCopy = new ArrayList<>(clients.values());
+
         for (IClientConnection client : clientsCopy) {
             if (client != sender) {
                 try {

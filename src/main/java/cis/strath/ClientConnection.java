@@ -20,6 +20,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cis.strath.Interface.IChat;
+import cis.strath.Common.WhiteboardMessage;
+import cis.strath.Common.WhiteboardState;
+import cis.strath.Common.Identity;
 
 public class ClientConnection implements IClientConnection {
     private static final Logger LOGGER = LogManager.getLogger(ClientConnection.class);
@@ -36,7 +39,6 @@ public class ClientConnection implements IClientConnection {
         this.clientManager = clientManager;
         this.clientAddress = (InetSocketAddress) socket.getRemoteSocketAddress();
         this.whiteboard = new WhiteboardState();
-
         this.outputStream = new ObjectOutputStream(socket.getOutputStream());
         this.inputStream = new ObjectInputStream(socket.getInputStream());
     }
@@ -151,13 +153,6 @@ public class ClientConnection implements IClientConnection {
         try {
             socket.close();
         } catch (IOException e) {
-            LOGGER.trace(e);
-        }
-
-        clientManager.removeClient(clientAddress);
-        try {
-            clientManager.broadcast(new SystemMessage("User left the channel: " + identity.username()), this);
-        } catch (InterruptedException e) {
             LOGGER.trace(e);
         }
     }

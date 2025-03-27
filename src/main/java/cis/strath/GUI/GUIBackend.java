@@ -5,6 +5,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -176,22 +177,52 @@ public class GUIBackend implements IClient {
         }
     }
 
-    public void listenForMessages(Consumer<IMessage> messageHandler, BiConsumer<String, Exception> errorHandler) {
-        if (messageListenerThread != null) {
-            return; // Already listening
-        }
-
+    public void listenForMessages(Consumer<IMessage> appendMessageToUI,
+            BiConsumer<String, Exception> showError) {
         waitingForResponse = new MessageAwaitManager();
-        messageListenerThread = new Thread(() -> {
-            LOGGER.info("Listening for messages");
+        Thread messageListener = new Thread(() -> {
             try {
-                // Start the connection which will handle incoming messages
-                connection.run();
-            } catch (Exception e) {
-                errorHandler.accept("Error in message listener", e);
+                Object msg;
+                // NOTE: This should be a bit more dynamic to be able to accept different bits
+                // of classes
+                while ((msg = in.readObject()) != null) {
+                    if (Thread.currentThread().isInterrupted()) {
+                        return;
+                    }
+                    if (msg instanceof IMessage) {
+
+                        if (waitingForResponse.isWaiting()) {
+                            LOGGER.info("Found Waiting for response");
+                            Consumer<IMessage> response = waitingForResponse.findMatch((IMessage) msg);
+                            if (response != null) {
+                                response.accept((IMessage) msg);
+                                continue;
+                            }
+                            LOGGER.info("Response accepted");
+                        }
+                        if (msg instanceof BulkMessage) {
+                            List<Message> msgs = ((BulkMessage) msg).messages();
+                            msgs.forEach((historyMsg) -> appendMessageToUI.accept((IMessage) historyMsg));
+                        } else {
+                            appendMessageToUI.accept((IMessage) msg);
+                        }
+                    }
+                }
+
+            } catch (IOException e) {
+                LOGGER.error(e);
+                showError.accept("Connection lost: ", e);
+                stop();
+            } catch (ClassNotFoundException e) {
+                LOGGER.error(e);
+                showError.accept("Error recieving data: ", e);
+                stop();
             }
+
         });
-        messageListenerThread.start();
+        this.messageListenerThread = messageListener;
+        messageListener.start();
+
     }
 
     @Override
@@ -217,16 +248,8 @@ public class GUIBackend implements IClient {
     @Override
     public void stop() {
         running = false;
-        try {
-            out.close();
-        } catch (IOException e) {
-            LOGGER.error("While closing: ", e);
-        }
-        try {
-            in.close();
-        } catch (IOException e) {
-            LOGGER.error("While closing: ", e);
-
+        if (connection != null) {
+            connection.disconnect();
         }
         disconnect();
     }

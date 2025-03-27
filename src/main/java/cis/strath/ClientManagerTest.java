@@ -36,7 +36,6 @@ public class ClientManagerTest {
             threads[t] = new Thread(() -> {
                 try {
                     startLatch.await(); // Wait for all threads to be ready
-
                     for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                         try {
                             InetSocketAddress addr = new InetSocketAddress("localhost", 10000 + (threadId * 1000) + i);
@@ -47,7 +46,6 @@ public class ClientManagerTest {
                                     failedOperations.incrementAndGet();
                                 }
                             });
-
                             totalOperations.incrementAndGet();
                         } catch (Exception e) {
                             failedOperations.incrementAndGet();

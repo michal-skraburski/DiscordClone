@@ -12,6 +12,10 @@ public class SystemMessage implements Serializable, IMessage {
         this.content = content;
     }
 
+    public SystemMessage(String content) {
+        this.content = content;
+    }
+
     public Object compile() {
         return content;
     }
@@ -22,6 +26,11 @@ public class SystemMessage implements Serializable, IMessage {
     }
 
     @Override
+    public Object content() {
+        return content;
+    }
+
+    @Override
     public String username() {
         return "System";
     }
@@ -29,10 +38,5 @@ public class SystemMessage implements Serializable, IMessage {
     @Override
     public LocalDateTime timestamp() {
         return LocalDateTime.now();
-    }
-
-    @Override
-    public Object content() {
-        return content;
     }
 }

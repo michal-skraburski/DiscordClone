@@ -66,7 +66,7 @@ public class ChatGUI extends Application {
             this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
             this.client.listenForMessages((IMessage msg) -> appendMessageToUI(msg),
                     (String msg, Exception e) -> showError(msg, e));
-            
+
             whiteboard = new WhiteboardCanvas(client.getWhiteboard(), client.getConnection(), client.getIdentity());
         } catch (IOException e) {
             LOGGER.error(e);
@@ -94,6 +94,7 @@ public class ChatGUI extends Application {
         window = primaryStage;
 
         primaryStage.show();
+
     }
 
     private void handleUserSend() {
@@ -122,6 +123,7 @@ public class ChatGUI extends Application {
         } else {
             sendMessage();
         }
+
     }
 
     /**
@@ -143,10 +145,10 @@ public class ChatGUI extends Application {
 
     private void appendMessageToUI(IMessage message) {
         Platform.runLater(() -> {
-            String timeStr = message.timestamp() != null ? 
-                message.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss")) : 
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
-            
+            String timeStr = message.timestamp() != null
+                    ? message.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+                    : LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+
             String formattedMessage = String.format("[%s] %s: %s",
                     timeStr,
                     message.username(),
