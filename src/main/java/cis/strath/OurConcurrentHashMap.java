@@ -1,11 +1,10 @@
 package cis.strath;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
-public class OurConcurrentHashMap<K, V> {
+public class OurConcurrentHashMap<K, V> implements Map<K, V> {
     private static final int DEFAULT_STRIPES = 16;
     private static final int DEFAULT_CAPACITY = 64;
     private final Lock[] locks;
@@ -33,7 +32,8 @@ public class OurConcurrentHashMap<K, V> {
         return bucketIndex % locks.length;
     }
 
-    public void put(K key, V value) {
+    @Override
+    public V put(K key, V value) {
         int bucketIndex = hash(key);
         int stripe = getStripe(bucketIndex);
         locks[stripe].lock();
@@ -42,21 +42,24 @@ public class OurConcurrentHashMap<K, V> {
             Node<K, V> curr = head;
             while (curr != null) {
                 if (curr.key.equals(key)) {
+                    V oldValue = curr.value;
                     curr.value = value;
-                    return;
+                    return oldValue;
                 }
                 curr = curr.next;
             }
             Node<K, V> newNode = new Node<>(key, value);
             newNode.next = head;
             buckets[bucketIndex] = newNode;
+            return null;
         } finally {
             locks[stripe].unlock();
         }
     }
 
-    public V get(K key) {
-        int bucketIndex = hash(key);
+    @Override
+    public V get(Object key) {
+        int bucketIndex = hash((K)key);
         int stripe = getStripe(bucketIndex);
         locks[stripe].lock();
         try {
@@ -73,8 +76,9 @@ public class OurConcurrentHashMap<K, V> {
         }
     }
 
-    public void remove(K key) {
-        int bucketIndex = hash(key);
+    @Override
+    public V remove(Object key) {
+        int bucketIndex = hash((K)key);
         int stripe = getStripe(bucketIndex);
         locks[stripe].lock();
         try {
@@ -87,16 +91,18 @@ public class OurConcurrentHashMap<K, V> {
                     } else {
                         prev.next = curr.next;
                     }
-                    return;
+                    return curr.value;
                 }
                 prev = curr;
                 curr = curr.next;
             }
+            return null;
         } finally {
             locks[stripe].unlock();
         }
     }
 
+    @Override
     public int size() {
         for (Lock lock : locks) {
             lock.lock();
@@ -119,21 +125,124 @@ public class OurConcurrentHashMap<K, V> {
         }
     }
 
-    public List<V> values() {
+    @Override
+    public boolean isEmpty() {
+        return size() == 0;
+    }
+
+    @Override
+    public boolean containsKey(Object key) {
+        return get(key) != null;
+    }
+
+    @Override
+    public boolean containsValue(Object value) {
         for (Lock lock : locks) {
             lock.lock();
         }
 
         try {
-            List<V> valuesList = new ArrayList<>();
             for (int i = 0; i < capacity; i++) {
                 Node<K, V> curr = buckets[i];
                 while (curr != null) {
-                    valuesList.add(curr.value);
+                    if (curr.value.equals(value)) {
+                        return true;
+                    }
                     curr = curr.next;
                 }
             }
-            return valuesList;
+            return false;
+        } finally {
+            for (int i = locks.length - 1; i >= 0; i--) {
+                locks[i].unlock();
+            }
+        }
+    }
+
+    @Override
+    public void putAll(Map<? extends K, ? extends V> m) {
+        for (Entry<? extends K, ? extends V> entry : m.entrySet()) {
+            put(entry.getKey(), entry.getValue());
+        }
+    }
+
+    @Override
+    public void clear() {
+        for (Lock lock : locks) {
+            lock.lock();
+        }
+
+        try {
+            Arrays.fill(buckets, null);
+        } finally {
+            for (int i = locks.length - 1; i >= 0; i--) {
+                locks[i].unlock();
+            }
+        }
+    }
+
+    @Override
+    public Set<K> keySet() {
+        Set<K> keys = new HashSet<>();
+        for (Lock lock : locks) {
+            lock.lock();
+        }
+
+        try {
+            for (int i = 0; i < capacity; i++) {
+                Node<K, V> curr = buckets[i];
+                while (curr != null) {
+                    keys.add(curr.key);
+                    curr = curr.next;
+                }
+            }
+            return keys;
+        } finally {
+            for (int i = locks.length - 1; i >= 0; i--) {
+                locks[i].unlock();
+            }
+        }
+    }
+
+    @Override
+    public Collection<V> values() {
+        List<V> values = new ArrayList<>();
+        for (Lock lock : locks) {
+            lock.lock();
+        }
+
+        try {
+            for (int i = 0; i < capacity; i++) {
+                Node<K, V> curr = buckets[i];
+                while (curr != null) {
+                    values.add(curr.value);
+                    curr = curr.next;
+                }
+            }
+            return values;
+        } finally {
+            for (int i = locks.length - 1; i >= 0; i--) {
+                locks[i].unlock();
+            }
+        }
+    }
+
+    @Override
+    public Set<Entry<K, V>> entrySet() {
+        Set<Entry<K, V>> entries = new HashSet<>();
+        for (Lock lock : locks) {
+            lock.lock();
+        }
+
+        try {
+            for (int i = 0; i < capacity; i++) {
+                Node<K, V> curr = buckets[i];
+                while (curr != null) {
+                    entries.add(new AbstractMap.SimpleEntry<>(curr.key, curr.value));
+                    curr = curr.next;
+                }
+            }
+            return entries;
         } finally {
             for (int i = locks.length - 1; i >= 0; i--) {
                 locks[i].unlock();

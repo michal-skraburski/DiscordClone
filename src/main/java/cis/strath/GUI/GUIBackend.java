@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+import cis.strath.ClientConnection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -17,6 +18,8 @@ import cis.strath.Interface.IClient;
 import cis.strath.Interface.IMessage;
 import cis.strath.Audio.AudioChannel;
 import cis.strath.Common.*;
+import cis.strath.Interface.IClientConnection;
+import cis.strath.Common.WhiteboardState;
 
 // Someone should think of a better name than this
 public class GUIBackend implements IClient {
@@ -55,36 +58,36 @@ public class GUIBackend implements IClient {
     private Thread messageListenerThread;
     private MessageAwaitManager waitingForResponse;
 
-    public GUIBackend(InetSocketAddress SOCKET_ADDRESS, Identity identity) throws IOException {
-        this.SERVER_ADDRESS = SOCKET_ADDRESS.getHostString();
-        this.SERVER_PORT = SOCKET_ADDRESS.getPort();
+    private final ClientConnection connection;
+
+    public GUIBackend(InetSocketAddress address, Identity identity) throws IOException {
+        this.SERVER_ADDRESS = address.getHostString();
+        this.SERVER_PORT = address.getPort();
         this.identity = identity;
         this.running = true;
-        connect();
+        this.socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
+        this.connection = new ClientConnection(socket, null);
+    }
+
+    public ObjectOutputStream getOutputStream() {
+        return out;
     }
 
     @Override
     public String connect() throws IOException {
         try {
-            socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
-            out = new ObjectOutputStream(socket.getOutputStream());
-            in = new ObjectInputStream(socket.getInputStream());
-            sendIdentity();
-        } catch (IOException e) {
+            // Send identity first
+            this.connection.getOutputStream().writeObject(identity);
+            this.connection.getOutputStream().flush();
+
+            // Request initial whiteboard state
+            sendMessage(new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, null, identity));
+
+            return identity.username();
+        } catch (Exception e) {
             LOGGER.error("Error connecting to the server: ", e);
             stop();
-            throw e;
-        }
-        return null;
-    }
-
-    private void sendIdentity() throws IOException {
-        try {
-            out.writeObject(this.identity);
-        } catch (IOException e) {
-            LOGGER.error("Error sending Identity", e);
-            stop();
-            throw e;
+            throw new IOException(e);
         }
     }
 
@@ -164,70 +167,27 @@ public class GUIBackend implements IClient {
 
     @Override
     public void sendMessage(IMessage message) throws IOException {
-        if (out != null) {
-            try {
-                out.writeObject(message);
-            } catch (IOException e) {
-                e.printStackTrace();
-                stop();
-                throw e;
-            }
+        connection.sendMessage(message);
+    }
+
+    public void listenForMessages(Consumer<IMessage> messageHandler, BiConsumer<String, Exception> errorHandler) {
+        if (messageListenerThread != null) {
+            return; // Already listening
         }
-    }
 
-    public void listenForMessages(Consumer<IMessage> appendMessageToUI,
-            BiConsumer<String, Exception> showError) {
         waitingForResponse = new MessageAwaitManager();
-        Thread messageListener = new Thread(() -> {
+        connection.setMessageHandler(messageHandler);
+        messageListenerThread = new Thread(() -> {
             try {
-                Object msg;
-                // NOTE: This should be a bit more dynamic to be able to accept different bits
-                // of classes
-                while ((msg = in.readObject()) != null) {
-                    if (Thread.currentThread().isInterrupted()) {
-                        return;
-                    }
-                    if (msg instanceof IMessage) {
-
-                        if (waitingForResponse.isWaiting()) {
-                            LOGGER.info("Found Waiting for response");
-                            Consumer<IMessage> response = waitingForResponse.findMatch((IMessage) msg);
-                            if (response != null) {
-                                response.accept((IMessage) msg);
-                                continue;
-                            }
-                            LOGGER.info("Response accepted");
-                        }
-                        if (msg instanceof BulkMessage) {
-                            List<Message> msgs = ((BulkMessage) msg).messages();
-                            msgs.forEach((historyMsg) -> appendMessageToUI.accept((IMessage) historyMsg));
-                        } else {
-                            appendMessageToUI.accept((IMessage) msg);
-                        }
-                    }
-                }
-
-            } catch (IOException e) {
-                LOGGER.error(e);
-                showError.accept("Connection lost: ", e);
-                stop();
-            } catch (ClassNotFoundException e) {
-                LOGGER.error(e);
-                showError.accept("Error recieving data: ", e);
-                stop();
+                // Start the connection which will handle incoming messages
+                connection.run();
+            } catch (Exception e) {
+                errorHandler.accept("Error in message listener", e);
             }
-
         });
-        this.messageListenerThread = messageListener;
-        messageListener.start();
-
+        messageListenerThread.start();
     }
 
-    /*
-     * @deprecated
-     * This method is deprecated in favor of `listenForMessages()`
-     */
-    @Deprecated
     @Override
     public void receiveMessages() {
         try {
@@ -251,16 +211,8 @@ public class GUIBackend implements IClient {
     @Override
     public void stop() {
         running = false;
-        try {
-            out.close();
-        } catch (IOException e) {
-            LOGGER.error("While closing: ", e);
-        }
-        try {
-            in.close();
-        } catch (IOException e) {
-            LOGGER.error("While closing: ", e);
-
+        if (connection != null) {
+            connection.close();
         }
         disconnect();
     }
@@ -273,8 +225,15 @@ public class GUIBackend implements IClient {
             }
             LOGGER.info("Disconnected from the server.");
         } catch (IOException e) {
-            LOGGER.error("Error disconnecting: ", e);
-            stop();
+            LOGGER.error("Error while disconnecting: ", e);
         }
+    }
+
+    public IClientConnection getConnection() {
+        return connection;
+    }
+
+    public WhiteboardState getWhiteboard() {
+        return connection.getWhiteboard();
     }
 }

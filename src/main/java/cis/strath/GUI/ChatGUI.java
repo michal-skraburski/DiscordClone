@@ -17,6 +17,7 @@ import cis.strath.Interface.IMessage;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
@@ -26,6 +27,7 @@ public class ChatGUI extends Application {
     private ListView<String> chatList;
     private TextField messageInput;
     private Window window;
+    private WhiteboardCanvas whiteboard;
 
     private static final InetSocketAddress SOCKET_ADDRESS = new InetSocketAddress("localhost", 12345);
     private static final Logger LOGGER = LogManager.getLogger(ChatGUI.class);
@@ -33,7 +35,6 @@ public class ChatGUI extends Application {
     @Override
     public void start(Stage primaryStage) {
         // Generate a default name
-
         String defaultName = "Anonymous" + ((int) (Math.random() * 1000));
         TextInputDialog nameDialog = new TextInputDialog(defaultName);
         nameDialog.setTitle("Chat Name");
@@ -53,10 +54,32 @@ public class ChatGUI extends Application {
         sendButton.setOnAction(e -> handleUserSend());
 
         HBox bottomBox = new HBox(5, messageInput, sendButton);
+
+        SplitPane splitPane = new SplitPane();
+        splitPane.setDividerPositions(0.3); // 30% for chat, 70% for whiteboard
+
+        BorderPane chatPane = new BorderPane();
+        chatPane.setCenter(chatList);
+        chatPane.setBottom(bottomBox);
+
+        try {
+            this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
+            this.client.listenForMessages((IMessage msg) -> appendMessageToUI(msg),
+                    (String msg, Exception e) -> showError(msg, e));
+            
+            whiteboard = new WhiteboardCanvas(client.getWhiteboard(), client.getConnection(), client.getIdentity());
+        } catch (IOException e) {
+            LOGGER.error(e);
+            showError("Error connecting to the server: ", e);
+            stop();
+        }
+
+        splitPane.getItems().addAll(chatPane, whiteboard);
+
         BorderPane root = new BorderPane();
-        root.setCenter(chatList);
-        root.setBottom(bottomBox);
-        Scene scene = new Scene(root, 600, 400);
+        root.setCenter(splitPane);
+
+        Scene scene = new Scene(root, 1200, 800);
         primaryStage.setTitle("ChatGUI - " + clientName);
         primaryStage.setScene(scene);
         primaryStage.setOnCloseRequest(event -> {
@@ -70,18 +93,7 @@ public class ChatGUI extends Application {
         });
         window = primaryStage;
 
-        try {
-            this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
-            this.client.listenForMessages((IMessage msg) -> appendMessageToUI(msg),
-                    (String msg, Exception e) -> showError(msg, e));
-        } catch (IOException e) {
-            LOGGER.error(e);
-            showError("Error connecting to the server: ", e);
-            stop();
-        }
-
         primaryStage.show();
-
     }
 
     private void handleUserSend() {
@@ -121,18 +133,26 @@ public class ChatGUI extends Application {
 
         try {
             client.sendMessage(msg);
+            messageInput.clear();
         } catch (IOException e) {
             LOGGER.error(e);
             showError("Error sending message to the server: ", e);
             stop();
         }
-        messageInput.clear();
-        appendMessageToUI(msg);
     }
 
     private void appendMessageToUI(IMessage message) {
         Platform.runLater(() -> {
-            chatList.getItems().add(message.toString());
+            String timeStr = message.timestamp() != null ? 
+                message.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss")) : 
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+            
+            String formattedMessage = String.format("[%s] %s: %s",
+                    timeStr,
+                    message.username(),
+                    message.content());
+            chatList.getItems().add(formattedMessage);
+            chatList.scrollTo(chatList.getItems().size() - 1);
         });
     }
 
@@ -140,16 +160,13 @@ public class ChatGUI extends Application {
      * Show an error alert
      */
     private void showError(String msg, Exception errorMessage) {
-        LOGGER.error(errorMessage);
-        if (window != null) {
-            Platform.runLater(() -> {
-                Alert alert = new Alert(Alert.AlertType.ERROR, msg + errorMessage.getMessage(), ButtonType.OK);
-                alert.showAndWait();
-                if (!client.isRunning())
-                    this.stop();
-            });
-        }
-
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText(msg);
+            alert.setContentText(errorMessage.getMessage());
+            alert.showAndWait();
+        });
     }
 
     /**
@@ -157,12 +174,8 @@ public class ChatGUI extends Application {
      */
     @Override
     public void stop() {
-        if (client.isRunning())
-            client.stop();
-        try {
-            super.stop();
-        } catch (Exception e) {
-            LOGGER.error(e);
+        if (client != null) {
+            client.disconnect();
         }
         Platform.exit();
     }
