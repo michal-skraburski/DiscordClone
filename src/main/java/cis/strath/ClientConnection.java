@@ -20,9 +20,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cis.strath.Interface.IChat;
-import cis.strath.Common.WhiteboardMessage;
-import cis.strath.Common.WhiteboardState;
-import cis.strath.Common.Identity;
 
 public class ClientConnection implements IClientConnection {
     private static final Logger LOGGER = LogManager.getLogger(ClientConnection.class);
@@ -33,9 +30,6 @@ public class ClientConnection implements IClientConnection {
     private final ObjectInputStream inputStream;
     private final ObjectOutputStream outputStream;
     private final WhiteboardState whiteboard;
-    private boolean running = true;
-    private Consumer<IMessage> messageHandler = msg -> {
-    };
 
     public ClientConnection(Socket socket, IClientManager clientManager) throws IOException {
         this.socket = socket;
@@ -61,90 +55,52 @@ public class ClientConnection implements IClientConnection {
         return clientAddress;
     }
 
+    public boolean isClient() {
+        if (clientManager == null) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     @Override
     public void run() {
         try {
+            Identity identity = null;
             try {
-                Object firstMessage = inputStream.readObject();
-                if (firstMessage instanceof Identity) {
-                    this.identity = (Identity) firstMessage;
-                } else if (firstMessage instanceof IMessage) {
-                    IMessage msg = (IMessage) firstMessage;
-                    this.identity = new Identity(msg.username());
-                } else {
-                    throw new ClassNotFoundException("First message must be Identity or IMessage");
-                }
-
-                if (clientManager != null) {
-                    List<Message> chatHistory = clientManager.getChat().getChatHistory();
-                    sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
-                    sendMessage(new BulkMessage(chatHistory));
-                    clientManager.broadcast(new SystemMessage("New user joined the channel: " + identity.username()),
-                            this);
-                } else {
-                    sendMessage(new SystemMessage("Connected as " + identity.username()));
-                }
-
-                while (running) {
-                    try {
-                        Object message = inputStream.readObject();
-                        handleMessage(message);
-                    } catch (EOFException e) {
-                        LOGGER.info("Connection closed by peer");
+                while ((identity = (Identity) inputStream.readObject()) != null) {
+                    if (identity instanceof Identity) {
+                        this.identity = identity;
                         break;
-                    } catch (Exception e) {
-                        LOGGER.error("Error reading message", e);
-                        break;
+                    } else {
+                        throw new ClassNotFoundException("Found incorrect class");
                     }
                 }
             } catch (ClassNotFoundException e) {
                 LOGGER.trace(e);
             }
 
+            List<Message> chatHistory = clientManager.getChat().getChatHistory();
+            sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
+            sendMessage(new BulkMessage(chatHistory));
+            clientManager.broadcast(new SystemMessage("New user joined the channel: " + identity.username()), this);
+
+            IMessage message;
+            try {
+                while ((message = (IMessage) inputStream.readObject()) != null) {
+                    // System.out.println("Received from " + identity.username() + ": " +
+                    // message.content());
+                    clientManager.broadcast(message, this);
+                }
+            } catch (ClassNotFoundException e) {
+                LOGGER.trace(e);
+            }
         } catch (IOException e) {
             LOGGER.trace(e);
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         } finally {
-            close();
-        }
-    }
-
-    public Consumer<IMessage> getMessageHandler() {
-        return messageHandler;
-    }
-
-    public void setMessageHandler(Consumer<IMessage> handler) {
-        this.messageHandler = handler != null ? handler : msg -> {
-        };
-    }
-
-    public void handleMessage(Object message) {
-        if (clientManager != null) { // If I am the server, then echo what was sent to me.
-            try {
-                if (message instanceof WhiteboardMessage) {
-                    clientManager.broadcast((WhiteboardMessage) message, null);
-                } else if (message instanceof Message) {
-                    clientManager.broadcast((Message) message, null);
-                }
-            } catch (InterruptedException e) {
-                LOGGER.error("Error broadcasting message", e);
-            }
-        }
-
-        // Handle any client usages
-        if (message instanceof WhiteboardMessage) {
-            // Combining Client and Server logic like this seems like a nightmare
-            handleWhiteboardMessage((WhiteboardMessage) message);
-        } else if (message instanceof Message || message instanceof SystemMessage) {
-            // Why like this? Why not just check if I am the client? Do we use this later?
-            messageHandler.accept((IMessage) message);
-        } else if (message instanceof BulkMessage) {
-            BulkMessage bulk = (BulkMessage) message;
-            // This is a nice recursive bonus, but when will the client ever send a bulk message? Maybe images?
-            for (Message msg : bulk.messages()) {
-                handleMessage(msg);
-            }
+            disconnect();
         }
     }
 
@@ -181,22 +137,7 @@ public class ClientConnection implements IClientConnection {
         }
     }
 
-    @Override
-    public void close() {
-        if (!running) {
-            return;
-        }
-        running = false;
-
-        try {
-            if (identity != null && clientManager != null) {
-                clientManager.removeClient(clientAddress);
-                clientManager.broadcast(new SystemMessage("User left the channel: " + identity.username()), this);
-            }
-        } catch (InterruptedException e) {
-            LOGGER.trace(e);
-        }
-
+    public void disconnect() {
         try {
             inputStream.close();
         } catch (Exception e) {
@@ -212,11 +153,18 @@ public class ClientConnection implements IClientConnection {
         } catch (IOException e) {
             LOGGER.trace(e);
         }
+
+        clientManager.removeClient(clientAddress);
+        try {
+            clientManager.broadcast(new SystemMessage("User left the channel: " + identity.username()), this);
+        } catch (InterruptedException e) {
+            LOGGER.trace(e);
+        }
     }
 
     @Override
     public void sendMessage(Object message) {
-
+        throw new UnsupportedOperationException("Not implemented");
     }
 
     @Override

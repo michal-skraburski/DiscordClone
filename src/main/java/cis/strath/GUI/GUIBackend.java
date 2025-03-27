@@ -5,8 +5,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.net.SocketAddress;
-import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -167,7 +165,15 @@ public class GUIBackend implements IClient {
 
     @Override
     public void sendMessage(IMessage message) throws IOException {
-        connection.sendMessage(message);
+        if (out != null) {
+            try {
+                out.writeObject(message);
+            } catch (IOException e) {
+                e.printStackTrace();
+                stop();
+                throw e;
+            }
+        }
     }
 
     public void listenForMessages(Consumer<IMessage> messageHandler, BiConsumer<String, Exception> errorHandler) {
@@ -176,8 +182,8 @@ public class GUIBackend implements IClient {
         }
 
         waitingForResponse = new MessageAwaitManager();
-        connection.setMessageHandler(messageHandler);
         messageListenerThread = new Thread(() -> {
+            LOGGER.info("Listening for messages");
             try {
                 // Start the connection which will handle incoming messages
                 connection.run();
@@ -211,8 +217,16 @@ public class GUIBackend implements IClient {
     @Override
     public void stop() {
         running = false;
-        if (connection != null) {
-            connection.close();
+        try {
+            out.close();
+        } catch (IOException e) {
+            LOGGER.error("While closing: ", e);
+        }
+        try {
+            in.close();
+        } catch (IOException e) {
+            LOGGER.error("While closing: ", e);
+
         }
         disconnect();
     }

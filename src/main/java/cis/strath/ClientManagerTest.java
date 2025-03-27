@@ -17,9 +17,9 @@ public class ClientManagerTest {
     public static void main(String[] args) throws Exception {
         System.out.println("Testing with HashMap:");
         testMap(new HashMap<>());
-        
+
         Thread.sleep(1000); // Brief pause between tests
-        
+
         System.out.println("\nTesting with OurConcurrentHashMap:");
         testMap(new OurConcurrentHashMap<>());
     }
@@ -36,18 +36,18 @@ public class ClientManagerTest {
             threads[t] = new Thread(() -> {
                 try {
                     startLatch.await(); // Wait for all threads to be ready
-                    
+
                     for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                         try {
                             InetSocketAddress addr = new InetSocketAddress("localhost", 10000 + (threadId * 1000) + i);
                             map.put(addr, new MockClientConnection(addr));
-                            
+
                             map.forEach((key, value) -> {
                                 if (!key.equals(value.getAddress())) {
                                     failedOperations.incrementAndGet();
                                 }
                             });
-                            
+
                             totalOperations.incrementAndGet();
                         } catch (Exception e) {
                             failedOperations.incrementAndGet();
@@ -67,7 +67,7 @@ public class ClientManagerTest {
 
         try {
             boolean completed = finishLatch.await(5, TimeUnit.SECONDS);
-            
+
             System.out.println("Test Results:");
             System.out.println("All threads completed: " + completed);
             System.out.println("Total operations: " + totalOperations.get());
@@ -78,21 +78,23 @@ public class ClientManagerTest {
             System.err.println("Test interrupted");
         }
     }
-    
+
     private static class MockClientConnection implements IClientConnection {
         private final WhiteboardState whiteboard = new WhiteboardState();
         private final InetSocketAddress address;
-        
+
         public MockClientConnection(InetSocketAddress address) {
             this.address = address;
         }
-        
+
         @Override
-        public void close() {}
-        
+        public void disconnect() {
+        }
+
         @Override
-        public void sendMessage(Object message) {}
-        
+        public void sendMessage(Object message) {
+        }
+
         @Override
         public Identity getIdentity() {
             return new Identity("Mock");
@@ -109,7 +111,8 @@ public class ClientManagerTest {
         }
 
         @Override
-        public void sendMessage(IMessage message) throws IOException {}
+        public void sendMessage(IMessage message) throws IOException {
+        }
 
         @Override
         public void run() {

@@ -11,7 +11,7 @@ public interface IClientConnection extends Runnable {
 
     void run();
 
-    void close();
+    void disconnect();
 
     void sendMessage(Object message);
 
