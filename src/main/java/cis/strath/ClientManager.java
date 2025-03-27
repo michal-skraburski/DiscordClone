@@ -2,7 +2,6 @@ package cis.strath;
 
 import java.net.InetSocketAddress;
 import java.util.Collection;
-import java.util.concurrent.ConcurrentHashMap;
 
 import cis.strath.Common.ChannelEvent;
 import cis.strath.Common.ChannelMessage;
@@ -16,10 +15,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ClientManager implements IClientManager {
-    // TODO: Take the this class out for an easy mark
-    private final ConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new ConcurrentHashMap<>();
     private final static Logger LOGGER = LogManager.getLogger(ClientManager.class);
     private final static ChannelServer channelServer = new ChannelServer();
+    private final OurConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new OurConcurrentHashMap<>();
     private final IChat chat;
 
     public ClientManager(IChat chat) {
@@ -54,7 +52,8 @@ public class ClientManager implements IClientManager {
             case JOIN: // TODO: update after changing handlers
                 sockAddr = channelServer.addClientToChannel(message.getChannelId(), message.getAddress());
                 if (sockAddr != null) {
-                    sender.sendMessage(new ChannelMessage(ChannelEvent.JOIN, message.getChannelId(),message.getAddress()));
+                    sender.sendMessage(
+                            new ChannelMessage(ChannelEvent.JOIN, message.getChannelId(), message.getAddress()));
                 } else {
                     sender.sendMessage(new ChannelMessage(ChannelEvent.FAILURE));
                 }
@@ -62,7 +61,8 @@ public class ClientManager implements IClientManager {
             case LEAVE:
                 sockAddr = channelServer.removeClientFromChannel(message.getChannelId(), message.getAddress());
                 if (sockAddr != null) {
-                    sender.sendMessage(new ChannelMessage(ChannelEvent.LEAVE, message.getChannelId(), message.getAddress()));
+                    sender.sendMessage(
+                            new ChannelMessage(ChannelEvent.LEAVE, message.getChannelId(), message.getAddress()));
                 } else {
                     sender.sendMessage(new ChannelMessage(ChannelEvent.FAILURE));
                 }
