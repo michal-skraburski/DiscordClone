@@ -15,18 +15,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ClientManagerTest {
-    private static final int NUM_THREADS = 3;
-    private static final int OPERATIONS_PER_THREAD = 100;
-
-    public static void main(String[] args) throws Exception {
-        System.out.println("Testing with HashMap:");
-        testMap(new HashMap<>());
-
-        Thread.sleep(1000); // Brief pause between tests
-
-        System.out.println("\nTesting with OurConcurrentHashMap:");
-        testMap(new OurConcurrentHashMap<>());
-    }
+    private static final int NUM_THREADS = 16;
+    private static final int OPERATIONS_PER_THREAD = 500;
 
     @Test
     public void testHashMapConcurrency() throws InterruptedException {
@@ -141,11 +131,6 @@ public class ClientManagerTest {
         @Override
         public Identity getIdentity() {
             return new Identity("Mock");
-        }
-
-        @Override
-        public WhiteboardState getWhiteboard() {
-            return whiteboard;
         }
 
         @Override

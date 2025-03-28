@@ -1,4 +1,4 @@
-package cis.strath;
+package cis.strath.ThreadError;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
