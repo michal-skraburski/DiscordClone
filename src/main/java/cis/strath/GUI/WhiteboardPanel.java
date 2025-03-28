@@ -2,6 +2,7 @@ package cis.strath.GUI;
 
 import cis.strath.Common.WhiteboardMessage;
 import cis.strath.Common.WhiteboardState;
+import cis.strath.Interface.IClient;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IMessage;
 import cis.strath.Common.Identity;
@@ -13,19 +14,16 @@ import java.awt.image.BufferedImage;
 
 public class WhiteboardPanel extends JPanel implements WhiteboardState.WhiteboardListener {
     private final WhiteboardState whiteboard;
-    private final IClientConnection clientConnection;
     private final BufferedImage image;
     private final Graphics2D graphics;
-    private final Identity identity;
+    private final IClient client;
     private Color currentColor = Color.BLACK;
     private Point lastPoint;
     private boolean isDrawing = false;
 
-    public WhiteboardPanel(WhiteboardState whiteboard, IClientConnection clientConnection, Identity identity) {
+    public WhiteboardPanel(WhiteboardState whiteboard, IClient client) {
         this.whiteboard = whiteboard;
-        this.clientConnection = clientConnection;
-        this.identity = identity;
-        
+        this.client = client;
         this.image = new BufferedImage(whiteboard.getWidth(), whiteboard.getHeight(), BufferedImage.TYPE_INT_RGB);
         this.graphics = image.createGraphics();
         this.graphics.setColor(Color.WHITE);
@@ -61,8 +59,8 @@ public class WhiteboardPanel extends JPanel implements WhiteboardState.Whiteboar
         // Add color selection
         JPanel colorPanel = new JPanel();
         colorPanel.setLayout(new FlowLayout());
-        
-        Color[] colors = {Color.BLACK, Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
+
+        Color[] colors = { Color.BLACK, Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW };
         for (Color color : colors) {
             JButton colorButton = new JButton();
             colorButton.setPreferredSize(new Dimension(30, 30));
@@ -88,9 +86,9 @@ public class WhiteboardPanel extends JPanel implements WhiteboardState.Whiteboar
     private void drawPixel(int x, int y) {
         try {
             WhiteboardMessage message = new WhiteboardMessage(
-                WhiteboardMessage.Type.DRAW_PIXEL, x, y, 0, 0, currentColor,
-                identity);
-            clientConnection.sendMessage(message);
+                    WhiteboardMessage.Type.DRAW_PIXEL, x, y, 0, 0, currentColor,
+                    client.getIdentity());
+            client.sendMessage(message);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -99,9 +97,9 @@ public class WhiteboardPanel extends JPanel implements WhiteboardState.Whiteboar
     private void drawLine(int x1, int y1, int x2, int y2) {
         try {
             WhiteboardMessage message = new WhiteboardMessage(
-                WhiteboardMessage.Type.DRAW_LINE, x1, y1, x2, y2, currentColor,
-                identity);
-            clientConnection.sendMessage(message);
+                    WhiteboardMessage.Type.DRAW_LINE, x1, y1, x2, y2, currentColor,
+                    client.getIdentity());
+            client.sendMessage(message);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -110,9 +108,9 @@ public class WhiteboardPanel extends JPanel implements WhiteboardState.Whiteboar
     private void clear() {
         try {
             WhiteboardMessage message = new WhiteboardMessage(
-                WhiteboardMessage.Type.CLEAR, 0, 0, 0, 0, null,
-                identity);
-            clientConnection.sendMessage(message);
+                    WhiteboardMessage.Type.CLEAR, 0, 0, 0, 0, null,
+                    client.getIdentity());
+            client.sendMessage(message);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -137,4 +135,4 @@ public class WhiteboardPanel extends JPanel implements WhiteboardState.Whiteboar
         graphics.fillRect(0, 0, whiteboard.getWidth(), whiteboard.getHeight());
         repaint();
     }
-} 
+}

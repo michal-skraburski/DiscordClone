@@ -1,5 +1,9 @@
 package cis.strath.GUI;
 
+import cis.strath.Common.*;
+import cis.strath.Common.WhiteboardState;
+import cis.strath.Interface.IClient;
+import cis.strath.Interface.IMessage;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -8,17 +12,10 @@ import java.net.Socket;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-
-import cis.strath.ClientConnection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import cis.strath.Interface.IClient;
-import cis.strath.Interface.IMessage;
+import cis.strath.ClientConnection;
 import cis.strath.Audio.AudioChannel;
-import cis.strath.Common.*;
-import cis.strath.Interface.IClientConnection;
-import cis.strath.Common.WhiteboardState;
 
 // Someone should think of a better name than this
 public class GUIBackend implements IClient {
@@ -45,6 +42,7 @@ public class GUIBackend implements IClient {
 
     private Identity identity;
 
+    @Override
     public Identity getIdentity() {
         return identity;
     }
@@ -52,12 +50,11 @@ public class GUIBackend implements IClient {
     private int SERVER_PORT;
     private Socket socket;
     private Channel audioPlayer;
-    private ObjectOutputStream out;
-    private ObjectInputStream in;
+    private ObjectOutputStream outputStream;
+    private ObjectInputStream inputStream;
     private Thread messageListenerThread;
+    private WhiteboardState whiteboard;
     private MessageAwaitManager waitingForResponse;
-
-    private final ClientConnection connection;
 
     public GUIBackend(InetSocketAddress address, Identity identity) throws IOException {
         this.SERVER_ADDRESS = address.getHostString();
@@ -65,19 +62,17 @@ public class GUIBackend implements IClient {
         this.identity = identity;
         this.running = true;
         this.socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
-        this.connection = new ClientConnection(socket, null);
+        this.outputStream = new ObjectOutputStream(socket.getOutputStream());
+        this.inputStream = new ObjectInputStream(socket.getInputStream());
+        this.whiteboard = new WhiteboardState();
     }
 
-    public ObjectOutputStream getOutputStream() {
-        return out;
-    }
-
-    @Override
     public String connect() throws IOException {
         try {
             // Send identity first
-            this.connection.getOutputStream().writeObject(identity);
-            this.connection.getOutputStream().flush();
+            this.outputStream.writeObject(identity);
+            this.outputStream.flush();
+            LOGGER.info("Writing identity");
 
             // Request initial whiteboard state
             sendMessage(new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, null, identity));
@@ -166,9 +161,9 @@ public class GUIBackend implements IClient {
 
     @Override
     public void sendMessage(IMessage message) throws IOException {
-        if (out != null) {
+        if (outputStream != null) {
             try {
-                out.writeObject(message);
+                outputStream.writeObject(message);
             } catch (IOException e) {
                 e.printStackTrace();
                 stop();
@@ -185,7 +180,7 @@ public class GUIBackend implements IClient {
                 Object msg;
                 // NOTE: This should be a bit more dynamic to be able to accept different bits
                 // of classes
-                while ((msg = in.readObject()) != null) {
+                while ((msg = inputStream.readObject()) != null) {
                     if (Thread.currentThread().isInterrupted()) {
                         return;
                     }
@@ -230,7 +225,7 @@ public class GUIBackend implements IClient {
         try {
             Object message;
             try {
-                while ((message = in.readObject()) != null) {
+                while ((message = inputStream.readObject()) != null) {
                     System.out.println(((Message) message).content());
                 }
             } catch (ClassNotFoundException e) {
@@ -248,8 +243,16 @@ public class GUIBackend implements IClient {
     @Override
     public void stop() {
         running = false;
-        if (connection != null) {
-            connection.disconnect();
+        try {
+            outputStream.close();
+        } catch (IOException e) {
+            LOGGER.error("While closing: ", e);
+        }
+        try {
+            inputStream.close();
+        } catch (IOException e) {
+            LOGGER.error("While closing: ", e);
+
         }
         disconnect();
     }
@@ -266,11 +269,7 @@ public class GUIBackend implements IClient {
         }
     }
 
-    public IClientConnection getConnection() {
-        return connection;
-    }
-
     public WhiteboardState getWhiteboard() {
-        return connection.getWhiteboard();
+        return this.whiteboard;
     }
 }

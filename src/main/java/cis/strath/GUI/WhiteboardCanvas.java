@@ -2,8 +2,7 @@ package cis.strath.GUI;
 
 import cis.strath.Common.WhiteboardMessage;
 import cis.strath.Common.WhiteboardState;
-import cis.strath.Interface.IClientConnection;
-import cis.strath.Interface.IMessage;
+import cis.strath.Interface.IClient;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
@@ -11,25 +10,23 @@ import javafx.scene.control.ToolBar;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import cis.strath.Common.Identity;
+import cis.strath.Common.WhiteboardState;
 
 public class WhiteboardCanvas extends VBox implements WhiteboardState.WhiteboardListener {
     private final WhiteboardState whiteboard;
-    private final IClientConnection clientConnection;
     private final Canvas canvas;
     private final GraphicsContext gc;
-    private final Identity identity;
+    private final IClient client;
     private Color currentColor = Color.BLACK;
     private double lastX, lastY;
     private boolean isDrawing = false;
 
-    public WhiteboardCanvas(WhiteboardState whiteboard, IClientConnection clientConnection, Identity identity) {
+    public WhiteboardCanvas(WhiteboardState whiteboard, IClient client) {
         this.whiteboard = whiteboard;
-        this.clientConnection = clientConnection;
-        this.identity = identity;
-        
+        this.client = client;
+
         ToolBar toolbar = new ToolBar();
-        Color[] colors = {Color.BLACK, Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
+        Color[] colors = { Color.BLACK, Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW };
         for (Color color : colors) {
             Rectangle colorRect = new Rectangle(30, 30, color);
             colorRect.setStroke(Color.BLACK);
@@ -53,14 +50,14 @@ public class WhiteboardCanvas extends VBox implements WhiteboardState.Whiteboard
             isDrawing = true;
             lastX = e.getX();
             lastY = e.getY();
-            drawPixel((int)lastX, (int)lastY);
+            drawPixel((int) lastX, (int) lastY);
         });
 
         canvas.setOnMouseReleased(e -> isDrawing = false);
 
         canvas.setOnMouseDragged(e -> {
             if (isDrawing) {
-                drawLine((int)lastX, (int)lastY, (int)e.getX(), (int)e.getY());
+                drawLine((int) lastX, (int) lastY, (int) e.getX(), (int) e.getY());
                 lastX = e.getX();
                 lastY = e.getY();
             }
@@ -74,12 +71,12 @@ public class WhiteboardCanvas extends VBox implements WhiteboardState.Whiteboard
     private void drawPixel(int x, int y) {
         try {
             WhiteboardMessage message = new WhiteboardMessage(
-                WhiteboardMessage.Type.DRAW_PIXEL, x, y, 0, 0, 
-                new java.awt.Color((float)currentColor.getRed(), 
-                                 (float)currentColor.getGreen(), 
-                                 (float)currentColor.getBlue()),
-                identity);
-            clientConnection.sendMessage(message);
+                    WhiteboardMessage.Type.DRAW_PIXEL, x, y, 0, 0,
+                    new java.awt.Color((float) currentColor.getRed(),
+                            (float) currentColor.getGreen(),
+                            (float) currentColor.getBlue()),
+                    client.getIdentity());
+            client.sendMessage(message);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -88,12 +85,12 @@ public class WhiteboardCanvas extends VBox implements WhiteboardState.Whiteboard
     private void drawLine(int x1, int y1, int x2, int y2) {
         try {
             WhiteboardMessage message = new WhiteboardMessage(
-                WhiteboardMessage.Type.DRAW_LINE, x1, y1, x2, y2,
-                new java.awt.Color((float)currentColor.getRed(), 
-                                 (float)currentColor.getGreen(), 
-                                 (float)currentColor.getBlue()),
-                identity);
-            clientConnection.sendMessage(message);
+                    WhiteboardMessage.Type.DRAW_LINE, x1, y1, x2, y2,
+                    new java.awt.Color((float) currentColor.getRed(),
+                            (float) currentColor.getGreen(),
+                            (float) currentColor.getBlue()),
+                    client.getIdentity());
+            client.sendMessage(message);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -102,9 +99,9 @@ public class WhiteboardCanvas extends VBox implements WhiteboardState.Whiteboard
     private void clear() {
         try {
             WhiteboardMessage message = new WhiteboardMessage(
-                WhiteboardMessage.Type.CLEAR, 0, 0, 0, 0, null,
-                identity);
-            clientConnection.sendMessage(message);
+                    WhiteboardMessage.Type.CLEAR, 0, 0, 0, 0, null,
+                    client.getIdentity());
+            client.sendMessage(message);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -121,4 +118,4 @@ public class WhiteboardCanvas extends VBox implements WhiteboardState.Whiteboard
         gc.setFill(Color.WHITE);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
     }
-} 
+}

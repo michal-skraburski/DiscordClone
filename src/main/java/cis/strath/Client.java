@@ -13,6 +13,7 @@ public class Client implements IClient {
     private static final String SERVER_ADDRESS = "localhost";
     private static final int SERVER_PORT = 12345;
     private Socket socket;
+    private Identity identity;
     private ObjectOutputStream out;
     private ObjectInputStream in;
 
@@ -99,6 +100,11 @@ public class Client implements IClient {
             e.printStackTrace();
             stop();
         }
+    }
+
+    @Override
+    public Identity getIdentity() {
+        return identity;
     }
 
     // @deprecated

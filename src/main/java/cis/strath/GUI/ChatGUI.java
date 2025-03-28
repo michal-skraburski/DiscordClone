@@ -66,8 +66,8 @@ public class ChatGUI extends Application {
             this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
             this.client.listenForMessages((IMessage msg) -> appendMessageToUI(msg),
                     (String msg, Exception e) -> showError(msg, e));
-
-            whiteboard = new WhiteboardCanvas(client.getWhiteboard(), client.getConnection(), client.getIdentity());
+            whiteboard = new WhiteboardCanvas(client.getWhiteboard(), client);
+            this.client.connect();
         } catch (IOException e) {
             LOGGER.error(e);
             showError("Error connecting to the server: ", e);
@@ -163,6 +163,10 @@ public class ChatGUI extends Application {
      */
     private void showError(String msg, Exception errorMessage) {
         Platform.runLater(() -> {
+            if (!Platform.isFxApplicationThread()) {
+                LOGGER.error(msg, errorMessage);
+                return;
+            }
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");
             alert.setHeaderText(msg);
