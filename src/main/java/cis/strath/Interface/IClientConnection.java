@@ -19,5 +19,4 @@ public interface IClientConnection extends Runnable {
 
     InetSocketAddress getAddress();
 
-    WhiteboardState getWhiteboard();
 }

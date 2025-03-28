@@ -5,23 +5,16 @@ import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
 import cis.strath.Interface.IMessage;
 
-import java.awt.Color;
-import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
-import java.util.UUID;
-import java.util.function.Consumer;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import cis.strath.Interface.IChat;
-import cis.strath.Common.WhiteboardMessage;
-import cis.strath.Common.WhiteboardState;
 import cis.strath.Common.Identity;
 
 public class ClientConnection implements IClientConnection {
@@ -32,13 +25,11 @@ public class ClientConnection implements IClientConnection {
     private Identity identity;
     private final ObjectInputStream inputStream;
     private final ObjectOutputStream outputStream;
-    private final WhiteboardState whiteboard;
 
     public ClientConnection(Socket socket, IClientManager clientManager) throws IOException {
         this.socket = socket;
         this.clientManager = clientManager;
         this.clientAddress = (InetSocketAddress) socket.getRemoteSocketAddress();
-        this.whiteboard = new WhiteboardState();
         this.outputStream = new ObjectOutputStream(socket.getOutputStream());
         this.inputStream = new ObjectInputStream(socket.getInputStream());
     }
@@ -46,6 +37,10 @@ public class ClientConnection implements IClientConnection {
     @Override
     public void sendMessage(IMessage message) {
         try {
+            if (outputStream == null) {
+                throw new IOException("Output stream is null");
+            }
+            LOGGER.info("Writing message");
             outputStream.writeObject(message);
         } catch (IOException e) {
             LOGGER.trace(e);
@@ -81,7 +76,7 @@ public class ClientConnection implements IClientConnection {
             } catch (ClassNotFoundException e) {
                 LOGGER.trace(e);
             }
-
+            LOGGER.info("Client connected {}, from {}", identity.username(), clientAddress);
             List<Message> chatHistory = clientManager.getChat().getChatHistory();
             sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
             sendMessage(new BulkMessage(chatHistory));
@@ -92,6 +87,7 @@ public class ClientConnection implements IClientConnection {
                 while ((message = (IMessage) inputStream.readObject()) != null) {
                     // System.out.println("Received from " + identity.username() + ": " +
                     // message.content());
+
                     clientManager.broadcast(message, this);
                 }
             } catch (ClassNotFoundException e) {
@@ -106,40 +102,8 @@ public class ClientConnection implements IClientConnection {
         }
     }
 
-    private void handleWhiteboardMessage(WhiteboardMessage message) {
-        switch (message.getType()) {
-            case DRAW_PIXEL:
-                whiteboard.drawPixel(message.getX1(), message.getY1(), message.getColor());
-                break;
-            case DRAW_LINE:
-                whiteboard.drawLine(message.getX1(), message.getY1(), message.getX2(), message.getY2(),
-                        message.getColor());
-                break;
-            case CLEAR:
-                whiteboard.clear();
-                break;
-            case REQUEST_STATE:
-                if (message.getState() != null) {
-                    Color[][] state = message.getState();
-                    for (int x = 0; x < whiteboard.getWidth(); x++) {
-                        for (int y = 0; y < whiteboard.getHeight(); y++) {
-                            whiteboard.drawPixel(x, y, state[x][y]);
-                        }
-                    }
-                } else if (clientManager != null) {
-                    Color[][] state = new Color[whiteboard.getWidth()][whiteboard.getHeight()];
-                    for (int x = 0; x < whiteboard.getWidth(); x++) {
-                        for (int y = 0; y < whiteboard.getHeight(); y++) {
-                            state[x][y] = whiteboard.getPixel(x, y);
-                        }
-                    }
-                    sendMessage(new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, state, identity));
-                }
-                break;
-        }
-    }
-
     public void disconnect() {
+        this.clientManager.removeClient(clientAddress);
         try {
             inputStream.close();
         } catch (Exception e) {
@@ -165,11 +129,6 @@ public class ClientConnection implements IClientConnection {
     @Override
     public Identity getIdentity() {
         return this.identity;
-    }
-
-    @Override
-    public WhiteboardState getWhiteboard() {
-        return this.whiteboard;
     }
 
     public ObjectOutputStream getOutputStream() {

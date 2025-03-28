@@ -1,13 +1,17 @@
 package cis.strath;
 
+import java.awt.Color;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.Collection;
 import cis.strath.Common.ChannelEvent;
 import cis.strath.Common.ChannelMessage;
+import cis.strath.Common.Identity;
+
 import java.util.List;
 import cis.strath.Common.WhiteboardMessage;
+import cis.strath.Common.WhiteboardState;
 import cis.strath.Common.Message;
 import cis.strath.Interface.IChat;
 import cis.strath.Interface.IClientConnection;
@@ -21,6 +25,7 @@ public class ClientManager implements IClientManager {
     private final static Logger LOGGER = LogManager.getLogger(ClientManager.class);
     private final static ChannelServer channelServer = new ChannelServer();
     private final OurConcurrentHashMap<InetSocketAddress, IClientConnection> clients = new OurConcurrentHashMap<>();
+    private final WhiteboardState whiteboard = new WhiteboardState();
     private final IChat chat;
 
     public ClientManager(IChat chat) {
@@ -78,6 +83,58 @@ public class ClientManager implements IClientManager {
 
     }
 
+    private void handleWhiteboardMessage(WhiteboardMessage message) {
+        LOGGER.info("Received whiteboard message from {}", message.getIdentity());
+        switch (message.getType()) {
+            case DRAW_PIXEL:
+                whiteboard.drawPixel(message.getX1(), message.getY1(), message.getColor());
+                break;
+            case DRAW_LINE:
+                whiteboard.drawLine(message.getX1(), message.getY1(), message.getX2(), message.getY2(),
+                        message.getColor());
+                break;
+            case CLEAR:
+                whiteboard.clear();
+                break;
+            case REQUEST_STATE:
+                if (message.getState() != null) {
+                    Color[][] state = message.getState();
+                    for (int x = 0; x < whiteboard.getWidth(); x++) {
+                        for (int y = 0; y < whiteboard.getHeight(); y++) {
+                            whiteboard.drawPixel(x, y, state[x][y]);
+                        }
+                    }
+                }
+                Color[][] state = new Color[whiteboard.getWidth()][whiteboard.getHeight()];
+                for (int x = 0; x < whiteboard.getWidth(); x++) {
+                    for (int y = 0; y < whiteboard.getHeight(); y++) {
+                        state[x][y] = whiteboard.getPixel(x, y);
+                    }
+                }
+                sendMessageToClient(
+                        new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, state,
+                                new Identity("System")),
+                        message.getIdentity());
+                break;
+        }
+    }
+
+    public void sendMessageToClient(IMessage message, Identity identity) {
+        List<IClientConnection> clientsCopy = new ArrayList<>(clients.values());
+
+        for (IClientConnection client : clientsCopy) {
+            if (client.getIdentity().equals(identity)) {
+                try {
+                    client.sendMessage(message);
+                } catch (IOException e) {
+                    System.out.println("Failed to send to client, removing: " + client.getAddress());
+                    removeClient(client.getAddress());
+                }
+            }
+        }
+
+    }
+
     @Override
     public void broadcast(IMessage message, IClientConnection sender) throws InterruptedException {
         if (message instanceof Message) {
@@ -88,31 +145,21 @@ public class ClientManager implements IClientManager {
             handleChannelMessage((ChannelMessage) message, sender);
             return;
         }
-        List<IClientConnection> clientsCopy = new ArrayList<>(clients.values());
+        if (message instanceof WhiteboardMessage) {
+            handleWhiteboardMessage((WhiteboardMessage) message);
+            // Do not return, broadcast the message to all clients
+        }
 
+        // Copy on Write/Read?
+        List<IClientConnection> clientsCopy = new ArrayList<>(clients.values());
+        LOGGER.info("Broadcasting message to {} clients", clientsCopy.size());
         for (IClientConnection client : clientsCopy) {
-            if (client != sender) {
-                try {
-                    IMessage messageCopy;
-                    if (message instanceof Message) {
-                        Message m = (Message) message;
-                        messageCopy = new Message(m.identity(), m.content());
-                    } else if (message instanceof WhiteboardMessage) {
-                        WhiteboardMessage wm = (WhiteboardMessage) message;
-                        if (wm.getState() != null) {
-                            messageCopy = new WhiteboardMessage(wm.getType(), wm.getState(), wm.getIdentity());
-                        } else {
-                            messageCopy = new WhiteboardMessage(wm.getType(), wm.getX1(), wm.getY1(),
-                                    wm.getX2(), wm.getY2(), wm.getColor(), wm.getIdentity());
-                        }
-                    } else {
-                        messageCopy = message; // For other message types
-                    }
-                    client.sendMessage(messageCopy);
-                } catch (IOException e) {
-                    System.out.println("Failed to send to client, removing: " + client.getAddress());
-                    removeClient(client.getAddress());
-                }
+            LOGGER.info("Sending message to client: {}", client.getAddress());
+            try {
+                client.sendMessage(message);
+            } catch (IOException e) {
+                System.out.println("Failed to send to client, removing: " + client.getAddress());
+                removeClient(client.getAddress());
             }
         }
     }

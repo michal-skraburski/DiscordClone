@@ -64,10 +64,10 @@ public class ChatGUI extends Application {
 
         try {
             this.client = new GUIBackend(SOCKET_ADDRESS, new Identity(clientName));
+            this.client.connect();
             this.client.listenForMessages((IMessage msg) -> appendMessageToUI(msg),
                     (String msg, Exception e) -> showError(msg, e));
             whiteboard = new WhiteboardCanvas(client.getWhiteboard(), client);
-            this.client.connect();
         } catch (IOException e) {
             LOGGER.error(e);
             showError("Error connecting to the server: ", e);
@@ -145,6 +145,7 @@ public class ChatGUI extends Application {
 
     private void appendMessageToUI(IMessage message) {
         Platform.runLater(() -> {
+            LOGGER.info("Writing to UI");
             String timeStr = message.timestamp() != null
                     ? message.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss"))
                     : LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));

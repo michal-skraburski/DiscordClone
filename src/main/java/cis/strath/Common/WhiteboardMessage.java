@@ -93,4 +93,4 @@ public class WhiteboardMessage implements IMessage, Serializable {
     public LocalDateTime timestamp() {
         return timestamp;
     }
-} 
+}

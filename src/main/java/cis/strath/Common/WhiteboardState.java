@@ -50,11 +50,12 @@ public class WhiteboardState {
     }
 
     public void drawPixel(int x, int y, Color color) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return;
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return;
 
         int gridX = getGridX(x);
         int gridY = getGridY(y);
-        
+
         gridLocks[gridX][gridY].lock();
         try {
             pixels[x][y] = color;
@@ -74,7 +75,8 @@ public class WhiteboardState {
         while (true) {
             drawPixel(x1, y1, color);
 
-            if (x1 == x2 && y1 == y2) break;
+            if (x1 == x2 && y1 == y2)
+                break;
 
             int e2 = 2 * err;
             if (e2 > -dy) {
@@ -89,11 +91,12 @@ public class WhiteboardState {
     }
 
     public Color getPixel(int x, int y) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return null;
-        
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return null;
+
         int gridX = getGridX(x);
         int gridY = getGridY(y);
-        
+
         gridLocks[gridX][gridY].lock();
         try {
             return pixels[x][y];
@@ -127,6 +130,7 @@ public class WhiteboardState {
 
     public interface WhiteboardListener {
         void onPixelChanged(int x, int y, Color color);
+
         void onCleared();
     }
 
@@ -186,4 +190,4 @@ public class WhiteboardState {
                 break;
         }
     }
-} 
+}

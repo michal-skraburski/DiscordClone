@@ -1,7 +1,6 @@
 package cis.strath.GUI;
 
 import cis.strath.Common.*;
-import cis.strath.Common.WhiteboardState;
 import cis.strath.Interface.IClient;
 import cis.strath.Interface.IMessage;
 import java.io.IOException;
@@ -74,8 +73,24 @@ public class GUIBackend implements IClient {
             this.outputStream.flush();
             LOGGER.info("Writing identity");
 
+            waitingForResponse = new MessageAwaitManager();
+            waitingForResponse.on((IMessage msg) -> {
+                if (msg instanceof WhiteboardMessage) {
+                    WhiteboardMessage wbMsg = (WhiteboardMessage) msg;
+                    if (wbMsg.getType() == WhiteboardMessage.Type.REQUEST_STATE) {
+                        LOGGER.info("Got whiteboard state from server");
+                        return true;
+                    }
+                }
+                return false;
+            }, (IMessage msg) -> {
+                WhiteboardMessage wbMsg = (WhiteboardMessage) msg;
+
+                whiteboard.handleWhiteboardMessage(wbMsg);
+            });
             // Request initial whiteboard state
-            sendMessage(new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, null, identity));
+            sendMessage(new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, null,
+                    identity));
 
             return identity.username();
         } catch (Exception e) {
@@ -174,18 +189,22 @@ public class GUIBackend implements IClient {
 
     public void listenForMessages(Consumer<IMessage> appendMessageToUI,
             BiConsumer<String, Exception> showError) {
-        waitingForResponse = new MessageAwaitManager();
+        if (waitingForResponse == null) {
+            LOGGER.error("Missing waitingForResponse");
+            return;
+        }
         Thread messageListener = new Thread(() -> {
             try {
                 Object msg;
                 // NOTE: This should be a bit more dynamic to be able to accept different bits
                 // of classes
                 while ((msg = inputStream.readObject()) != null) {
+                    LOGGER.info("Getting TCP message from Server");
                     if (Thread.currentThread().isInterrupted()) {
+                        LOGGER.info("Exiting message listener thread");
                         return;
                     }
                     if (msg instanceof IMessage) {
-
                         if (waitingForResponse.isWaiting()) {
                             LOGGER.info("Found Waiting for response");
                             Consumer<IMessage> response = waitingForResponse.findMatch((IMessage) msg);
@@ -195,6 +214,12 @@ public class GUIBackend implements IClient {
                             }
                             LOGGER.info("Response accepted");
                         }
+                        if (msg instanceof WhiteboardMessage) {
+                            WhiteboardMessage wbMsg = (WhiteboardMessage) msg;
+                            LOGGER.info("Writing whiteboard changes");
+                            whiteboard.handleWhiteboardMessage(wbMsg);
+                            continue;
+                        }
                         if (msg instanceof BulkMessage) {
                             List<Message> msgs = ((BulkMessage) msg).messages();
                             msgs.forEach((historyMsg) -> appendMessageToUI.accept((IMessage) historyMsg));
@@ -203,6 +228,8 @@ public class GUIBackend implements IClient {
                         }
                     }
                 }
+
+                LOGGER.info("Escaped message listener loop");
 
             } catch (IOException e) {
                 LOGGER.error(e);
