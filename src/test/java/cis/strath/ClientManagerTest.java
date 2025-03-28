@@ -1,14 +1,18 @@
 package cis.strath;
 
-import java.io.IOException;
-import java.util.*;
-import java.util.concurrent.*;
-import java.net.InetSocketAddress;
 import cis.strath.Common.Identity;
-import cis.strath.Interface.IClientConnection;
 import cis.strath.Common.WhiteboardState;
+import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IMessage;
+import org.junit.jupiter.api.Test;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ClientManagerTest {
     private static final int NUM_THREADS = 3;
@@ -24,7 +28,39 @@ public class ClientManagerTest {
         testMap(new OurConcurrentHashMap<>());
     }
 
-    private static void testMap(Map<InetSocketAddress, IClientConnection> map) {
+    @Test
+    public void testHashMapConcurrency() throws InterruptedException {
+        Map<InetSocketAddress, IClientConnection> map = new HashMap<>();
+        TestResult result = testMap(map);
+
+        System.out.println("HashMap Test Results:");
+        System.out.println("All threads completed: " + result.completed);
+        System.out.println("Total operations: " + result.totalOperations);
+        System.out.println("Failed operations: " + result.failedOperations);
+        System.out.println("Final map size: " + map.size());
+
+        assertTrue(result.completed, "All threads should complete");
+        assertEquals(0, result.failedOperations, "No operations should fail");
+        assertEquals(NUM_THREADS * OPERATIONS_PER_THREAD, map.size(), "Map size should match total operations");
+    }
+
+    @Test
+    public void testOurConcurrentHashMapConcurrency() throws InterruptedException {
+        Map<InetSocketAddress, IClientConnection> map = new OurConcurrentHashMap<>();
+        TestResult result = testMap(map);
+
+        System.out.println("OurConcurrentHashMap Test Results:");
+        System.out.println("All threads completed: " + result.completed);
+        System.out.println("Total operations: " + result.totalOperations);
+        System.out.println("Failed operations: " + result.failedOperations);
+        System.out.println("Final map size: " + map.size());
+
+        assertTrue(result.completed, "All threads should complete");
+        assertEquals(0, result.failedOperations, "No operations should fail");
+        assertEquals(NUM_THREADS * OPERATIONS_PER_THREAD, map.size(), "Map size should match total operations");
+    }
+
+    private static TestResult testMap(Map<InetSocketAddress, IClientConnection> map) throws InterruptedException {
         Thread[] threads = new Thread[NUM_THREADS];
         CountDownLatch startLatch = new CountDownLatch(1);
         CountDownLatch finishLatch = new CountDownLatch(NUM_THREADS);
@@ -36,6 +72,8 @@ public class ClientManagerTest {
             threads[t] = new Thread(() -> {
                 try {
                     startLatch.await(); // Wait for all threads to be ready
+                    startLatch.await();
+
                     for (int i = 0; i < OPERATIONS_PER_THREAD; i++) {
                         try {
                             InetSocketAddress addr = new InetSocketAddress("localhost", 10000 + (threadId * 1000) + i);
@@ -75,6 +113,13 @@ public class ClientManagerTest {
         } catch (InterruptedException e) {
             System.err.println("Test interrupted");
         }
+        boolean completed = finishLatch.await(5, TimeUnit.SECONDS);
+
+        return new TestResult(
+                completed,
+                totalOperations.get(),
+                failedOperations.get(),
+                map.size());
     }
 
     private static class MockClientConnection implements IClientConnection {
@@ -114,6 +159,20 @@ public class ClientManagerTest {
 
         @Override
         public void run() {
+        }
+    }
+
+    private static class TestResult {
+        final boolean completed;
+        final int totalOperations;
+        final int failedOperations;
+        final int finalMapSize;
+
+        TestResult(boolean completed, int totalOperations, int failedOperations, int finalMapSize) {
+            this.completed = completed;
+            this.totalOperations = totalOperations;
+            this.failedOperations = failedOperations;
+            this.finalMapSize = finalMapSize;
         }
     }
 }
