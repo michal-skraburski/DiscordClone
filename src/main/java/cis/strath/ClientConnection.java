@@ -4,6 +4,7 @@ import cis.strath.Common.*;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
 import cis.strath.Interface.IMessage;
+import cis.strath.Packet.ClientState;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -17,14 +18,13 @@ import org.apache.logging.log4j.Logger;
 
 import cis.strath.Common.Identity;
 
-public class ClientConnection implements IClientConnection {
-    private static final Logger LOGGER = LogManager.getLogger(ClientConnection.class);
-    private final Socket socket;
-    private final IClientManager clientManager;
-    private final InetSocketAddress clientAddress;
-    private Identity identity;
-    private final ObjectInputStream inputStream;
-    private final ObjectOutputStream outputStream;
+public class ClientConnection extends ClientState implements IClientConnection {
+    private transient static final Logger LOGGER = LogManager.getLogger(ClientConnection.class);
+    private transient final Socket socket;
+    private transient final IClientManager clientManager;
+    private transient final InetSocketAddress clientAddress;
+    private transient final ObjectInputStream inputStream;
+    private transient final ObjectOutputStream outputStream;
 
     public ClientConnection(Socket socket, IClientManager clientManager) throws IOException {
         this.socket = socket;
@@ -50,14 +50,6 @@ public class ClientConnection implements IClientConnection {
     @Override
     public InetSocketAddress getAddress() {
         return clientAddress;
-    }
-
-    public boolean isClient() {
-        if (clientManager == null) {
-            return true;
-        } else {
-            return false;
-        }
     }
 
     @Override
@@ -119,6 +111,14 @@ public class ClientConnection implements IClientConnection {
         } catch (IOException e) {
             LOGGER.trace(e);
         }
+    }
+
+    public void setUdpAddress(InetSocketAddress udpAddress) {
+        this.udpAddress = udpAddress;
+    }
+
+    public InetSocketAddress getUDPAddress() {
+        return udpAddress;
     }
 
     @Override

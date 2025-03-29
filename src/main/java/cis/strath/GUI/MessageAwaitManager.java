@@ -1,14 +1,10 @@
 package cis.strath.GUI;
 
-import java.nio.channels.Channel;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import cis.strath.Common.ChannelEvent;
-import cis.strath.Common.ChannelMessage;
 import cis.strath.Interface.IMessage;
 
 public class MessageAwaitManager {

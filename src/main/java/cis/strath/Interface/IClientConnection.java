@@ -13,6 +13,8 @@ public interface IClientConnection extends Runnable {
 
     void disconnect();
 
+    InetSocketAddress getUDPAddress();
+
     void sendMessage(Object message);
 
     Identity getIdentity();

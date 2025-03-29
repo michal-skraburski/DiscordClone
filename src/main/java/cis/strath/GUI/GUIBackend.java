@@ -3,6 +3,8 @@ package cis.strath.GUI;
 import cis.strath.Common.*;
 import cis.strath.Interface.IClient;
 import cis.strath.Interface.IMessage;
+import cis.strath.Packet.ClientState;
+
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -13,7 +15,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import cis.strath.ClientConnection;
 import cis.strath.Audio.AudioChannel;
 
 // Someone should think of a better name than this
@@ -48,7 +49,7 @@ public class GUIBackend implements IClient {
 
     private int SERVER_PORT;
     private Socket socket;
-    private Channel audioPlayer;
+    private AudioChannel audioPlayer;
     private ObjectOutputStream outputStream;
     private ObjectInputStream inputStream;
     private Thread messageListenerThread;
@@ -109,12 +110,10 @@ public class GUIBackend implements IClient {
             throw new IOException("No message manager found");
         }
         LOGGER.info("Creating audio player");
-        audioPlayer = new AudioChannel();
         waitingForResponse.on((IMessage msg) -> {
             if (msg instanceof ChannelMessage chMsg) {
-                ChannelEvent event = chMsg.getEvent();
-                // TODO: Expand on possible responses
-                if (event == ChannelEvent.CREATE || event == ChannelEvent.FAILURE) {
+                ChannelMessage.Event event = chMsg.getEvent();
+                if (event == ChannelMessage.Event.CREATE || event == ChannelMessage.Event.FAILURE) {
                     LOGGER.info("Got " + event.toString() + " event from server!");
                     return true;
                 }
@@ -122,33 +121,35 @@ public class GUIBackend implements IClient {
             return false;
         }, (IMessage msg) -> {
             ChannelMessage chMsg = (ChannelMessage) msg;
-            if (chMsg.getEvent() == ChannelEvent.FAILURE) {
+            if (chMsg.getEvent() == ChannelMessage.Event.FAILURE) {
                 LOGGER.error("Failed to join channel");
+                audioPlayer.close();
                 audioPlayer = null;
                 return;
             }
 
-            InetSocketAddress address = chMsg.getAddress();
-            LOGGER.info("Joined channel with my ip address: " + audioPlayer.getAddress());
-            audioPlayer.updateTarget(chMsg.getChannelId(), address);
             LOGGER.info("Created audio player with channelID " + chMsg.getChannelId());
-            ((AudioChannel) audioPlayer).start();
+            audioPlayer = new AudioChannel(chMsg.getChannelId());
+            new Thread(audioPlayer).start();
+
         });
         LOGGER.info("Sending CREATE request to server");
-        InetSocketAddress addr = (InetSocketAddress) audioPlayer.getAddress();
-        // TODO: Simplify the channelMessage
-        sendMessage(new ChannelMessage(ChannelEvent.CREATE, "-1", addr));
+        sendMessage(new ChannelMessage(ChannelMessage.Event.CREATE));
+
     }
 
     public void createAudioPlayer(String id) throws IOException {
         if (waitingForResponse == null) {
             throw new IOException("No message manager found");
         }
-        audioPlayer = new AudioChannel();
+        audioPlayer = new AudioChannel(id);
+        LOGGER.info("Created audio player");
+
         waitingForResponse.on((IMessage msg) -> {
             if (msg instanceof ChannelMessage chMsg) {
-                ChannelEvent event = chMsg.getEvent();
-                if (event == ChannelEvent.JOIN || event == ChannelEvent.FAILURE) { // TODO: Expand on possible response
+                ChannelMessage.Event event = chMsg.getEvent();
+                if (event == ChannelMessage.Event.JOIN || event == ChannelMessage.Event.FAILURE) {
+
                     LOGGER.info("Got " + event.toString() + " event from server!");
                     return true;
                 }
@@ -157,20 +158,23 @@ public class GUIBackend implements IClient {
             return false;
         }, (IMessage msg) -> {
             ChannelMessage chMsg = (ChannelMessage) msg;
-            if (chMsg.getEvent() == ChannelEvent.FAILURE) {
+            if (chMsg.getEvent() == ChannelMessage.Event.FAILURE) {
                 LOGGER.error("Failed to join channel");
+                audioPlayer.close();
                 audioPlayer = null;
                 return;
             }
-            InetSocketAddress address = chMsg.getAddress();
-            audioPlayer.updateTarget(chMsg.getChannelId(), address);
-            LOGGER.info("Created audio player");
-            ((AudioChannel) audioPlayer).start();
+
+            audioPlayer.extendChannelList(chMsg.getClientStates());
+            new Thread(audioPlayer).start();
         });
 
+        ClientState clientState = new ClientState();
+        clientState.setUdpAddress(audioPlayer.getAddress());
+        clientState.setIdentity(identity);
+
         LOGGER.info("Sending JOIN request to server");
-        InetSocketAddress addr = (InetSocketAddress) audioPlayer.getAddress();
-        sendMessage(new ChannelMessage(ChannelEvent.JOIN, id, addr));
+        sendMessage(new ChannelMessage(ChannelMessage.Event.JOIN, id, clientState));
 
     }
 
@@ -214,6 +218,11 @@ public class GUIBackend implements IClient {
                             }
                             LOGGER.info("Response accepted");
                         }
+                        if (msg instanceof ChannelMessage) {
+                            ChannelMessage chMsg = (ChannelMessage) msg;
+                            handleChannelMessage(chMsg);
+                            continue;
+                        }
                         if (msg instanceof WhiteboardMessage) {
                             WhiteboardMessage wbMsg = (WhiteboardMessage) msg;
                             LOGGER.info("Writing whiteboard changes");
@@ -232,7 +241,7 @@ public class GUIBackend implements IClient {
                 LOGGER.info("Escaped message listener loop");
 
             } catch (IOException e) {
-                LOGGER.error(e);
+                LOGGER.error("Error during connection:", e);
                 showError.accept("Connection lost: ", e);
                 stop();
             } catch (ClassNotFoundException e) {
@@ -245,6 +254,23 @@ public class GUIBackend implements IClient {
         this.messageListenerThread = messageListener;
         messageListener.start();
 
+    }
+
+    public void handleChannelMessage(ChannelMessage chMsg) {
+        if (chMsg.getState() == null) {
+            return;
+        }
+        switch (chMsg.getEvent()) {
+            case ChannelMessage.Event.JOIN:
+                LOGGER.info("Joining audio channel");
+                audioPlayer.addChannel(chMsg.getState());
+                break;
+            case ChannelMessage.Event.LEAVE:
+                LOGGER.info("Leaving audio channel");
+                audioPlayer.removeChannel(chMsg.getState());
+                break;
+
+        }
     }
 
     @Override

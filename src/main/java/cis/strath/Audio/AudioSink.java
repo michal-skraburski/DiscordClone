@@ -25,6 +25,7 @@ public class AudioSink {
         try {
             sourceDataLine = (SourceDataLine) AudioSystem.getLine(info);
             sourceDataLine.open(format);
+            LOGGER.info("Audio line opened");
         } catch (LineUnavailableException e) {
             LOGGER.error("Failed to open audio line", e);
         }

@@ -110,8 +110,15 @@ public class ChatGUI extends Application {
                         break;
                     case "joinChannel":
                         if (args.length > 1) {
-                            LOGGER.info("Joining channel: ", args[1]);
+                            LOGGER.info("Joining channel: {}", args[1]);
                             client.createAudioPlayer(args[1]);
+                        } else {
+                            showError("No id passed", new Exception());
+                        }
+                        break;
+                    case "leaveChannel":
+                        if (args.length > 1) {
+                            // Not implemented
                         } else {
                             showError("No id passed", new Exception());
                         }

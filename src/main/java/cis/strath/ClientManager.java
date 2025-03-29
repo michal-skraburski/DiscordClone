@@ -5,8 +5,8 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.Collection;
-import cis.strath.Common.ChannelEvent;
 import cis.strath.Common.ChannelMessage;
+import cis.strath.Common.ChannelMessage.Event;
 import cis.strath.Common.Identity;
 
 import java.util.List;
@@ -18,6 +18,7 @@ import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
 import cis.strath.Interface.IMessage;
 import cis.strath.Packet.ChannelServer;
+import cis.strath.Packet.ClientState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -49,36 +50,47 @@ public class ClientManager implements IClientManager {
     }
 
     private void handleChannelMessage(ChannelMessage message, IClientConnection sender) {
-        InetSocketAddress sockAddr;
-        LOGGER.info("Received channel message from {}", message.getAddress());
+        boolean success;
+        LOGGER.info("Received channel message from {}", sender.getAddress());
+        if (message.getState() != null) {
+            ((ClientConnection) sender).updateClientState(message.getState());
+        }
         try {
             switch (message.getEvent()) {
                 case CREATE:
                     String chId = String.valueOf(Math.random() * 2000000);
-                    sockAddr = channelServer.addChannel(chId, message.getAddress());
-                    sender.sendMessage(new ChannelMessage(ChannelEvent.CREATE, chId, sockAddr));
+                    channelServer.addChannel(chId, sender);
+                    broadcast(new ChannelMessage(Event.CREATE, chId), null);
                     break;
-                case JOIN: // TODO: update after changing handlers
-                    sockAddr = channelServer.addClientToChannel(message.getChannelId(), message.getAddress());
-                    if (sockAddr != null) {
+                case JOIN:
+                    chId = message.getChannelId();
+                    success = channelServer.addClientToChannel(chId, sender);
+                    if (success) {
                         sender.sendMessage(
-                                new ChannelMessage(ChannelEvent.JOIN, message.getChannelId(), message.getAddress()));
+                                new ChannelMessage(Event.JOIN, chId, channelServer.getClients(chId)));
+                        broadcast(new ChannelMessage(Event.JOIN, chId, ((ClientState) sender)), null);
                     } else {
-                        sender.sendMessage(new ChannelMessage(ChannelEvent.FAILURE));
+                        sender.sendMessage(new ChannelMessage(Event.FAILURE));
                     }
                     break;
                 case LEAVE:
-                    sockAddr = channelServer.removeClientFromChannel(message.getChannelId(), message.getAddress());
-                    if (sockAddr != null) {
+                    chId = message.getChannelId();
+                    success = channelServer.removeClientFromChannel(chId, sender);
+                    if (success) {
                         sender.sendMessage(
-                                new ChannelMessage(ChannelEvent.LEAVE, message.getChannelId(), message.getAddress()));
+                                new ChannelMessage(Event.LEAVE, chId));
+                        broadcast(new ChannelMessage(Event.LEAVE, chId, ((ClientState) sender)), null);
+
                     } else {
-                        sender.sendMessage(new ChannelMessage(ChannelEvent.FAILURE));
+                        sender.sendMessage(new ChannelMessage(Event.FAILURE));
                     }
                     break;
             }
         } catch (IOException e) {
             LOGGER.error("Error handling channel message", e);
+        } catch (InterruptedException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
         }
 
     }
@@ -142,8 +154,10 @@ public class ClientManager implements IClientManager {
             chat.addMessage((Message) message);
         }
         if (message instanceof ChannelMessage) {
-            handleChannelMessage((ChannelMessage) message, sender);
-            return;
+            if (sender != null) {
+                handleChannelMessage((ChannelMessage) message, sender);
+                return;
+            } // else just broadcast
         }
         if (message instanceof WhiteboardMessage) {
             handleWhiteboardMessage((WhiteboardMessage) message);

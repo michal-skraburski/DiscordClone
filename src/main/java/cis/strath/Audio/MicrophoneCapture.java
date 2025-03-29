@@ -23,15 +23,21 @@ class MicrophoneCapture implements Runnable {
     private AudioFormat format = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
     private DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
     private Logger LOGGER = LogManager.getLogger(MicrophoneCapture.class);
+    private boolean running = false;
     private Consumer<byte[]> consumer;
 
     public void onAudioData(Consumer<byte[]> consumer) {
         this.consumer = consumer;
     }
 
+    public void stop() {
+        running = false;
+    }
+
     @Override
     public void run() {
         LOGGER.info("Microphone capture started");
+        running = true;
 
         if (!AudioSystem.isLineSupported(info)) {
             System.out.println("Line not supported");
@@ -54,7 +60,7 @@ class MicrophoneCapture implements Runnable {
         LOGGER.info("Microphone line opened and started.");
 
         // Read data into a high-capacity buffer and split into chunks
-        while (true) {
+        while (running) {
             int bytesRead = line.read(buffer, 0, BUFFER_SIZE);
             LOGGER.info("Read " + bytesRead + " bytes");
 
@@ -70,8 +76,7 @@ class MicrophoneCapture implements Runnable {
             }
         }
 
-        // Cleanup resources
-        // Though in an infinite loop, you'd use line.stop() and line.close() during
-        // shutdown
+        line.stop();
+        line.close();
     }
 }
