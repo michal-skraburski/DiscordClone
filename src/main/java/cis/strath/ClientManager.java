@@ -53,8 +53,15 @@ public class ClientManager implements IClientManager {
         boolean success;
         LOGGER.info("Received channel message from {}", sender.getAddress());
         if (message.getState() != null) {
-            ((ClientConnection) sender).updateClientState(message.getState());
+            ClientState state = message.getState();
+            LOGGER.info("Setting client state, {} & {}", state.getIdentity(), state.getUdpAddress());
+            ((ClientConnection) sender).setUDPAddress(message.getState().getUdpAddress());
+            // WARN: Assuming Identity is correct. This could cause desync.
+            // ((ClientConnection) sender).setIdentity(message.getState().getIdentity());
+        } else {
+            LOGGER.warn("No state passed in ChannelMessage");
         }
+
         try {
             switch (message.getEvent()) {
                 case CREATE:
@@ -68,7 +75,8 @@ public class ClientManager implements IClientManager {
                     if (success) {
                         sender.sendMessage(
                                 new ChannelMessage(Event.JOIN, chId, channelServer.getClients(chId)));
-                        broadcast(new ChannelMessage(Event.JOIN, chId, ((ClientState) sender)), null);
+                        broadcast(new ChannelMessage(Event.JOIN, chId, ((ClientConnection) sender).getClientState()),
+                                null);
                     } else {
                         sender.sendMessage(new ChannelMessage(Event.FAILURE));
                     }
@@ -79,7 +87,8 @@ public class ClientManager implements IClientManager {
                     if (success) {
                         sender.sendMessage(
                                 new ChannelMessage(Event.LEAVE, chId));
-                        broadcast(new ChannelMessage(Event.LEAVE, chId, ((ClientState) sender)), null);
+                        broadcast(new ChannelMessage(Event.LEAVE, chId, ((ClientConnection) sender).getClientState()),
+                                null);
 
                     } else {
                         sender.sendMessage(new ChannelMessage(Event.FAILURE));

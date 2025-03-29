@@ -55,6 +55,7 @@ public class AudioSink {
         } finally {
             lock.unlock();
         }
+        sourceDataLine.drain();
     }
 
     public void close() {

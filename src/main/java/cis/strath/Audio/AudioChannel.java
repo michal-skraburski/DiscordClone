@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.InetSocketAddress;
 import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,6 +19,7 @@ public class AudioChannel extends MultiChannel {
     private final int CHUNK_SIZE = AudioPreset.CHUNK_SIZE;
     private final MicrophoneCapture microphoneCapture = new MicrophoneCapture();
     private final Thread microphoneThread = new Thread(microphoneCapture);
+    private final BlockingQueue<byte[]> audioQueue = new LinkedBlockingQueue<>();
     private boolean running = false;
 
     public AudioChannel(String id) {
@@ -30,10 +34,25 @@ public class AudioChannel extends MultiChannel {
         LOGGER.info("Audio channel started");
     }
 
+    private void runAudioPlayer() {
+        new Thread(() -> {
+            while (running) {
+                try {
+                    byte[] data = audioQueue.take();
+                    LOGGER.info("Processing audio packet");
+                    processChunks(data);
+                } catch (InterruptedException e) {
+                    LOGGER.error("Failed to play audio", e);
+                }
+            }
+        }).start();
+    }
+
     @Override
     public void run() {
         running = true;
         microphoneThread.start();
+        runAudioPlayer();
         LOGGER.info("Audio packet listening started");
         byte[] data = new byte[AudioPreset.CHUNK_SIZE];
         DatagramPacket packet = new DatagramPacket(data, data.length);
@@ -43,9 +62,14 @@ public class AudioChannel extends MultiChannel {
             } catch (IOException e) {
                 close();
             }
-            data = packet.getData();
-            LOGGER.info("Got audio data of size {}", data.length);
-            processChunks(data);
+            data = trimBuffer(packet.getData(), packet.getLength());
+            LOGGER.warn("Got audio data of size {}, packet length {}", data.length, packet.getLength());
+            try {
+                audioQueue.put(data);
+            } catch (InterruptedException e) {
+                LOGGER.error("Interrupted: ", e);
+                close();
+            }
         }
 
         close();
@@ -67,6 +91,7 @@ public class AudioChannel extends MultiChannel {
             return data; // No trimming needed if length matches buffer size
         }
         byte[] trimmedData = new byte[length];
+        LOGGER.warn("LENGTH: {}", length);
         System.arraycopy(data, 0, trimmedData, 0, length);
         return trimmedData;
     }

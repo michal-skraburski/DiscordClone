@@ -106,36 +106,8 @@ public class GUIBackend implements IClient {
     }
 
     public void createAudioPlayer() throws IOException {
-        if (waitingForResponse == null) {
-            throw new IOException("No message manager found");
-        }
-        LOGGER.info("Creating audio player");
-        waitingForResponse.on((IMessage msg) -> {
-            if (msg instanceof ChannelMessage chMsg) {
-                ChannelMessage.Event event = chMsg.getEvent();
-                if (event == ChannelMessage.Event.CREATE || event == ChannelMessage.Event.FAILURE) {
-                    LOGGER.info("Got " + event.toString() + " event from server!");
-                    return true;
-                }
-            }
-            return false;
-        }, (IMessage msg) -> {
-            ChannelMessage chMsg = (ChannelMessage) msg;
-            if (chMsg.getEvent() == ChannelMessage.Event.FAILURE) {
-                LOGGER.error("Failed to join channel");
-                audioPlayer.close();
-                audioPlayer = null;
-                return;
-            }
-
-            LOGGER.info("Created audio player with channelID " + chMsg.getChannelId());
-            audioPlayer = new AudioChannel(chMsg.getChannelId());
-            new Thread(audioPlayer).start();
-
-        });
         LOGGER.info("Sending CREATE request to server");
         sendMessage(new ChannelMessage(ChannelMessage.Event.CREATE));
-
     }
 
     public void createAudioPlayer(String id) throws IOException {
@@ -169,9 +141,7 @@ public class GUIBackend implements IClient {
             new Thread(audioPlayer).start();
         });
 
-        ClientState clientState = new ClientState();
-        clientState.setUdpAddress(audioPlayer.getAddress());
-        clientState.setIdentity(identity);
+        ClientState clientState = new ClientState(identity, audioPlayer.getAddress());
 
         LOGGER.info("Sending JOIN request to server");
         sendMessage(new ChannelMessage(ChannelMessage.Event.JOIN, id, clientState));
@@ -220,7 +190,13 @@ public class GUIBackend implements IClient {
                         }
                         if (msg instanceof ChannelMessage) {
                             ChannelMessage chMsg = (ChannelMessage) msg;
-                            handleChannelMessage(chMsg);
+                            SystemMessage processedMsg = handleChannelMessage(chMsg);
+                            LOGGER.info("New Channel Message! ProcessedMessage is {}",
+                                    processedMsg == null ? "null" : "not null");
+                            if (processedMsg != null) {
+                                appendMessageToUI.accept((IMessage) processedMsg);
+                            }
+
                             continue;
                         }
                         if (msg instanceof WhiteboardMessage) {
@@ -256,21 +232,32 @@ public class GUIBackend implements IClient {
 
     }
 
-    public void handleChannelMessage(ChannelMessage chMsg) {
-        if (chMsg.getState() == null) {
-            return;
+    public SystemMessage handleChannelMessage(ChannelMessage chMsg) {
+        ChannelMessage.Event event = chMsg.getEvent();
+        if (event == ChannelMessage.Event.CREATE) {
+            return new SystemMessage("New channel: " + chMsg.getChannelId());
         }
-        switch (chMsg.getEvent()) {
-            case ChannelMessage.Event.JOIN:
+        if (event == ChannelMessage.Event.JOIN) {
+            if (audioPlayer.getChannelId() == chMsg.getChannelId()) {
+                if (chMsg.getState() == null) {
+                    LOGGER.fatal("Got Channel Event JOIN, but no STATE!");
+                }
                 LOGGER.info("Joining audio channel");
                 audioPlayer.addChannel(chMsg.getState());
-                break;
-            case ChannelMessage.Event.LEAVE:
+                return new SystemMessage("New user joined the channel.");
+            }
+        }
+        if (event == ChannelMessage.Event.LEAVE) {
+            if (audioPlayer.getChannelId() == chMsg.getChannelId()) {
+                if (chMsg.getState() == null) {
+                    LOGGER.fatal("Got Channel Event LEAVE, but no STATE!");
+                }
                 LOGGER.info("Leaving audio channel");
                 audioPlayer.removeChannel(chMsg.getState());
-                break;
-
+                return new SystemMessage("User left the channel. ");
+            }
         }
+        return null;
     }
 
     @Override

@@ -43,7 +43,7 @@ public abstract class MultiChannel extends Channel {
             try {
                 this.sendMessage(message, channel.getUdpAddress());
             } catch (Exception e) {
-                LOGGER.error("Failed to send message to channel " + channel, e);
+                LOGGER.error("Failed to send message to channel {}", channel, e);
             }
         }
     }

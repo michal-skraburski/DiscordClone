@@ -40,6 +40,10 @@ public abstract class Channel implements Runnable {
         return (InetSocketAddress) socket.getLocalSocketAddress();
     }
 
+    public String getChannelId() {
+        return id;
+    }
+
     public void close() {
         socket.close();
     }

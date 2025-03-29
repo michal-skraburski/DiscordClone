@@ -8,6 +8,11 @@ import cis.strath.Common.Identity;
 public class ClientState implements Serializable {
     protected Identity identity;
 
+    public ClientState(Identity identity, InetSocketAddress udpAddress) {
+        this.identity = identity;
+        this.udpAddress = udpAddress;
+    }
+
     public void setUdpAddress(InetSocketAddress udpAddress) {
         this.udpAddress = udpAddress;
     }

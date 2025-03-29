@@ -18,13 +18,15 @@ import org.apache.logging.log4j.Logger;
 
 import cis.strath.Common.Identity;
 
-public class ClientConnection extends ClientState implements IClientConnection {
-    private transient static final Logger LOGGER = LogManager.getLogger(ClientConnection.class);
-    private transient final Socket socket;
-    private transient final IClientManager clientManager;
-    private transient final InetSocketAddress clientAddress;
-    private transient final ObjectInputStream inputStream;
-    private transient final ObjectOutputStream outputStream;
+public class ClientConnection implements IClientConnection {
+    private static final Logger LOGGER = LogManager.getLogger(ClientConnection.class);
+    private final Socket socket;
+    private final IClientManager clientManager;
+    private Identity identity;
+    private InetSocketAddress udpAddress;
+    private final InetSocketAddress clientAddress;
+    private final ObjectInputStream inputStream;
+    private final ObjectOutputStream outputStream;
 
     public ClientConnection(Socket socket, IClientManager clientManager) throws IOException {
         this.socket = socket;
@@ -32,6 +34,10 @@ public class ClientConnection extends ClientState implements IClientConnection {
         this.clientAddress = (InetSocketAddress) socket.getRemoteSocketAddress();
         this.outputStream = new ObjectOutputStream(socket.getOutputStream());
         this.inputStream = new ObjectInputStream(socket.getInputStream());
+    }
+
+    public ClientState getClientState() {
+        return new ClientState(identity, udpAddress);
     }
 
     @Override
@@ -45,11 +51,6 @@ public class ClientConnection extends ClientState implements IClientConnection {
         } catch (IOException e) {
             LOGGER.trace(e);
         }
-    }
-
-    @Override
-    public InetSocketAddress getAddress() {
-        return clientAddress;
     }
 
     @Override
@@ -113,7 +114,11 @@ public class ClientConnection extends ClientState implements IClientConnection {
         }
     }
 
-    public void setUdpAddress(InetSocketAddress udpAddress) {
+    public InetSocketAddress getAddress() {
+        return clientAddress;
+    }
+
+    public void setUDPAddress(InetSocketAddress udpAddress) {
         this.udpAddress = udpAddress;
     }
 
@@ -133,5 +138,29 @@ public class ClientConnection extends ClientState implements IClientConnection {
 
     public ObjectOutputStream getOutputStream() {
         return this.outputStream;
+    }
+
+    public static Logger getLogger() {
+        return LOGGER;
+    }
+
+    public Socket getSocket() {
+        return socket;
+    }
+
+    public IClientManager getClientManager() {
+        return clientManager;
+    }
+
+    public InetSocketAddress getUdpAddress() {
+        return udpAddress;
+    }
+
+    public InetSocketAddress getClientAddress() {
+        return clientAddress;
+    }
+
+    public ObjectInputStream getInputStream() {
+        return inputStream;
     }
 }

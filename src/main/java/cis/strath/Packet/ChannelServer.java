@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
+import cis.strath.ClientConnection;
 import cis.strath.Common.ChannelMessage;
 import cis.strath.Interface.IClientConnection;
 
@@ -79,7 +80,7 @@ public class ChannelServer {
     }
 
     public List<ClientState> getClients(String chId) {
-        return channelList.get(chId).stream().map(client -> (ClientState) client).toList();
+        return channelList.get(chId).stream().map(client -> ((ClientConnection) client).getClientState()).toList();
     }
 
 }
