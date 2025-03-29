@@ -22,6 +22,10 @@ public class ChannelServer {
         channelList = new ConcurrentHashMap<>();
     }
 
+    public void createChannel(String channelId) {
+        channelList.put(channelId, new ArrayList<IClientConnection>());
+    }
+
     public void addChannel(String channelId, IClientConnection client) {
         ArrayList<IClientConnection> clients = new ArrayList<IClientConnection>();
         clients.add(client);

@@ -3,9 +3,12 @@ package cis.strath.Audio;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.InetSocketAddress;
+import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -19,7 +22,7 @@ public class AudioChannel extends MultiChannel {
     private final int CHUNK_SIZE = AudioPreset.CHUNK_SIZE;
     private final MicrophoneCapture microphoneCapture = new MicrophoneCapture();
     private final Thread microphoneThread = new Thread(microphoneCapture);
-    private final BlockingQueue<byte[]> audioQueue = new LinkedBlockingQueue<>();
+    private final BlockingQueue<byte[]> audioQueue = new ArrayBlockingQueue<>(5);
     private boolean running = false;
 
     public AudioChannel(String id) {
@@ -36,14 +39,22 @@ public class AudioChannel extends MultiChannel {
 
     private void runAudioPlayer() {
         new Thread(() -> {
+            Thread.currentThread().setPriority(Thread.MAX_PRIORITY);
             while (running) {
+                byte[] data;
                 try {
-                    byte[] data = audioQueue.take();
-                    LOGGER.info("Processing audio packet");
-                    processChunks(data);
+                    data = audioQueue.poll(10, TimeUnit.MILLISECONDS);
+                    LOGGER.warn("Size: {}", audioQueue.size());
+                    if (data != null) {
+                        sink.playAudio(data);
+                    } else {
+                        LOGGER.debug("No audio data ready (jitter buffer underflow)");
+                        // Optionally: Insert silence or wait
+                    }
                 } catch (InterruptedException e) {
-                    LOGGER.error("Failed to play audio", e);
-                }
+                    // TODO Auto-generated catch block
+                    e.printStackTrace();
+                } // Time-bound wait
             }
         }).start();
     }
@@ -63,9 +74,9 @@ public class AudioChannel extends MultiChannel {
                 close();
             }
             data = trimBuffer(packet.getData(), packet.getLength());
-            LOGGER.warn("Got audio data of size {}, packet length {}", data.length, packet.getLength());
+            LOGGER.debug("Got audio data of size {}, packet length {}", data.length, packet.getLength());
             try {
-                audioQueue.put(data);
+                audioQueue.put(data.clone());
             } catch (InterruptedException e) {
                 LOGGER.error("Interrupted: ", e);
                 close();
@@ -111,7 +122,7 @@ public class AudioChannel extends MultiChannel {
             System.arraycopy(data, offset, chunk, 0, bytesToProcess);
 
             // Pass the chunk to the sink for playing or further handling
-            LOGGER.info("Processing audio chunk of size {}", chunk.length);
+            LOGGER.warn("Processing audio chunk of size {}", chunk.length);
             sink.playAudio(chunk);
             offset += bytesToProcess;
         }

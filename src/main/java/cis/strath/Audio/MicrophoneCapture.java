@@ -16,11 +16,11 @@ import org.apache.logging.log4j.Logger;
 class MicrophoneCapture implements Runnable {
     // Sample rate, 16-bit, mono, +/- PCM, little-endian
     private static final int SAMPLE_RATE = (int) AudioPreset.format.getSampleRate();
-    private static final int FRAME_SIZE = 1; // 2 bytes for 16-bit mono
+    private static final int FRAME_SIZE = 2; // 2 bytes for 16-bit mono
     private static final int CHUNK_SIZE = AudioPreset.CHUNK_SIZE; // Size of each audio packet to send
-    private static final int BUFFER_SIZE = CHUNK_SIZE * FRAME_SIZE; // Total buffer size
+    private static final int BUFFER_SIZE = SAMPLE_RATE; // Total buffer size
 
-    private AudioFormat format = new AudioFormat(SAMPLE_RATE, 16, 1, true, false);
+    private AudioFormat format = AudioPreset.format;
     private DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
     private Logger LOGGER = LogManager.getLogger(MicrophoneCapture.class);
     private boolean running = false;
@@ -44,7 +44,6 @@ class MicrophoneCapture implements Runnable {
             System.exit(0);
         }
 
-        byte[] buffer = new byte[BUFFER_SIZE]; // Temporary high-capacity buffer
         TargetDataLine line;
 
         try {
@@ -60,19 +59,30 @@ class MicrophoneCapture implements Runnable {
         LOGGER.info("Microphone line opened and started.");
 
         // Read data into a high-capacity buffer and split into chunks
-        while (running) {
-            int bytesRead = line.read(buffer, 0, BUFFER_SIZE);
-            LOGGER.info("Read " + bytesRead + " bytes");
+        byte[] chunkBuffer = new byte[CHUNK_SIZE];
+        byte[] buffer = new byte[BUFFER_SIZE * FRAME_SIZE];
+        int residualBytes = 0;
 
-            if (bytesRead > 0) {
-                // Send data in chunks
-                int offset = 0;
-                while (offset < bytesRead) {
-                    int chunkLength = Math.min(CHUNK_SIZE, bytesRead - offset);
-                    byte[] chunk = Arrays.copyOfRange(buffer, offset, offset + chunkLength);
-                    consumer.accept(chunk); // Pass chunk to consumer (e.g., for transmission)
-                    offset += chunkLength; // Move to the next chunk
-                }
+        while (running) {
+            // Read into buffer (offset by residual bytes)
+            int bytesRead = line.read(buffer, residualBytes, buffer.length - residualBytes);
+            if (bytesRead <= 0)
+                continue;
+
+            int totalBytes = residualBytes + bytesRead;
+            int srcPos = 0;
+
+            // Process full chunks
+            while (srcPos <= totalBytes - CHUNK_SIZE) {
+                System.arraycopy(buffer, srcPos, chunkBuffer, 0, CHUNK_SIZE);
+                consumer.accept(chunkBuffer.clone()); // Clone to prevent reuse
+                srcPos += CHUNK_SIZE;
+            }
+
+            // Carry over residual data
+            residualBytes = totalBytes - srcPos;
+            if (residualBytes > 0) {
+                System.arraycopy(buffer, srcPos, buffer, 0, residualBytes);
             }
         }
 

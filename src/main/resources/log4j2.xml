@@ -29,7 +29,7 @@ xmlns="https://logging.apache.org/xml/ns"
 
     <Loggers>
     	<!-- Root logger referring to console appender -->
-        <Root level="warn" additivity="false">
+        <Root level="info" additivity="false">
           <AppenderRef ref="stdout"/>
           <AppenderRef ref="fileLogger"/>
         </Root>

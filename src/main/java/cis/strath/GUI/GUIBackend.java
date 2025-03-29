@@ -238,7 +238,7 @@ public class GUIBackend implements IClient {
             return new SystemMessage("New channel: " + chMsg.getChannelId());
         }
         if (event == ChannelMessage.Event.JOIN) {
-            if (audioPlayer.getChannelId() == chMsg.getChannelId()) {
+            if (audioPlayer != null && audioPlayer.getChannelId() == chMsg.getChannelId()) {
                 if (chMsg.getState() == null) {
                     LOGGER.fatal("Got Channel Event JOIN, but no STATE!");
                 }
@@ -248,7 +248,7 @@ public class GUIBackend implements IClient {
             }
         }
         if (event == ChannelMessage.Event.LEAVE) {
-            if (audioPlayer.getChannelId() == chMsg.getChannelId()) {
+            if (audioPlayer != null && audioPlayer.getChannelId() == chMsg.getChannelId()) {
                 if (chMsg.getState() == null) {
                     LOGGER.fatal("Got Channel Event LEAVE, but no STATE!");
                 }

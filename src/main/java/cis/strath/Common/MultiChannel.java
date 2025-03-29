@@ -38,8 +38,10 @@ public abstract class MultiChannel extends Channel {
     }
 
     public void broadcast(byte[] message) {
+        int clientCount = 0;
         for (ClientState channel : channels) {
-            LOGGER.info("Sending message to channel {}", channel.getUdpAddress());
+            LOGGER.fatal("Sending message to channel {}, {}", channel.getUdpAddress(), clientCount);
+            clientCount++;
             try {
                 this.sendMessage(message, channel.getUdpAddress());
             } catch (Exception e) {
