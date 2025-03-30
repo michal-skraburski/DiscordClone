@@ -145,6 +145,12 @@ public class ClientManagerTest {
         @Override
         public void run() {
         }
+
+        @Override
+        public InetSocketAddress getUDPAddress() {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'getUDPAddress'");
+        }
     }
 
     private static class TestResult {

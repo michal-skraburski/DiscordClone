@@ -60,62 +60,10 @@ public class Server implements IServer {
                 IClientConnection clientConnection = new ClientConnection(clientSocket, clientManager);
                 clientManager.addClient((InetSocketAddress) clientSocket.getRemoteSocketAddress(), clientConnection);
 
-                sendWhiteboardState(clientConnection);
-
                 new Thread(clientConnection).start();
             }
         } catch (IOException e) {
             e.printStackTrace();
-        }
-    }
-
-    private void sendWhiteboardState(IClientConnection client) {
-        try {
-            Color[][] state = new Color[whiteboard.getWidth()][whiteboard.getHeight()];
-            for (int x = 0; x < whiteboard.getWidth(); x++) {
-                for (int y = 0; y < whiteboard.getHeight(); y++) {
-                    state[x][y] = whiteboard.getPixel(x, y);
-                }
-            }
-            Identity serverIdentity = new Identity("Server");
-            WhiteboardMessage message = new WhiteboardMessage(WhiteboardMessage.Type.REQUEST_STATE, state,
-                    serverIdentity);
-            client.sendMessage(message);
-        } catch (IOException e) {
-            LOGGER.error("Failed to send whiteboard state to client", e);
-        }
-    }
-
-    public void handleWhiteboardMessage(WhiteboardMessage message, IClientConnection sender) {
-        switch (message.getType()) {
-            case DRAW_PIXEL:
-                whiteboard.drawPixel(message.getX1(), message.getY1(), message.getColor());
-                broadcastWhiteboardMessage(message, sender);
-                break;
-            case DRAW_LINE:
-                whiteboard.drawLine(message.getX1(), message.getY1(), message.getX2(), message.getY2(),
-                        message.getColor());
-                broadcastWhiteboardMessage(message, sender);
-                break;
-            case CLEAR:
-                whiteboard.clear();
-                broadcastWhiteboardMessage(message, sender);
-                break;
-            case REQUEST_STATE:
-                sendWhiteboardState(sender);
-                break;
-        }
-    }
-
-    private void broadcastWhiteboardMessage(WhiteboardMessage message, IClientConnection sender) {
-        try {
-            for (IClientConnection client : clientManager.getClients()) {
-                if (client != sender) {
-                    client.sendMessage(message);
-                }
-            }
-        } catch (IOException e) {
-            LOGGER.error("Failed to broadcast whiteboard message", e);
         }
     }
 
