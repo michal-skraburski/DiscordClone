@@ -65,6 +65,18 @@
             <artifactId>mockito-core</artifactId>
             <version>5.11.0</version>
         </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-media</artifactId>
+            <version>21.0.2</version>
+        </dependency>
+        <!-- https://mvnrepository.com/artifact/org.openpnp/opencv -->
+        <dependency>
+          <groupId>org.bytedeco</groupId>
+          <artifactId>javacv-platform</artifactId>
+          <version>1.5.11</version>
+        </dependency>
+
     </dependencies>
 
     <build>

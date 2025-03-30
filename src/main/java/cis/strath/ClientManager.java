@@ -13,6 +13,7 @@ import java.util.List;
 import cis.strath.Common.WhiteboardMessage;
 import cis.strath.Common.WhiteboardState;
 import cis.strath.Common.Message;
+import cis.strath.Common.SystemMessage;
 import cis.strath.Interface.IChat;
 import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
@@ -181,9 +182,9 @@ public class ClientManager implements IClientManager {
 
     @Override
     public void broadcast(IMessage message, IClientConnection sender) throws InterruptedException {
-        if (message instanceof Message) {
+        if (!(message instanceof SystemMessage)) {
             // Do not add System messages
-            chat.addMessage((Message) message);
+            chat.addMessage(message);
         }
         if (message instanceof ChannelMessage) {
             if (sender != null) {
