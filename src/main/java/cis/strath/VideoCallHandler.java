@@ -36,7 +36,11 @@ public class VideoCallHandler {
 
     private VideoCapture capture;
     static {
-
+        // Trying to move this line out of here might be a waste of time
+        // Important to note: Loading this class BEFORE JavaFX loads, will cause a
+        // JavaFX library failure to load.
+        // You can load it after that point, but before care to not load it after using
+        // any org.opencv.* classes
         Loader.load(org.bytedeco.opencv.opencv_java.class);
     }
 
