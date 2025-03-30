@@ -98,14 +98,17 @@ public class ChatGUI extends Application {
     }
 
     private ChannelMessage.Type validateChannelType(String type) {
-        switch (type.toLowerCase()) {
-            case "audio":
-                return ChannelMessage.Type.VOICE;
-            case "video":
-                return ChannelMessage.Type.VIDEO;
-            default:
-                return null;
-        }
+        return switch (type.toLowerCase()) {
+            case "voice" -> ChannelMessage.Type.VOICE;
+            case "audio" -> ChannelMessage.Type.VOICE;
+            case "video" -> ChannelMessage.Type.VIDEO;
+            default -> null;
+        };
+    }
+
+    private void inputBoxOverwrite(String text) {
+        messageInput.clear();
+        messageInput.setText(text);
     }
 
     private void handleUserSend() {
@@ -120,7 +123,7 @@ public class ChatGUI extends Application {
                         if (args.length > 1) {
                             ChannelMessage.Type type = validateChannelType(args[1]);
                             if (type != null) {
-                                client.createAudioPlayer(type);
+                                client.createAudioPlayer(type, this::inputBoxOverwrite);
                             } else {
                                 showError("Type arg is not valid, must be 'video' or 'voice'", new Exception());
                             }
@@ -153,6 +156,7 @@ public class ChatGUI extends Application {
             } catch (IOException e) {
                 LOGGER.error("Error trying to start an AudioPlayer", e);
             }
+            messageInput.clear();
         } else {
             sendMessage();
         }

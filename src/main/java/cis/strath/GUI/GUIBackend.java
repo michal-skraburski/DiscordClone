@@ -106,9 +106,41 @@ public class GUIBackend implements IClient {
         return new Message(identity, content);
     }
 
-    public void createAudioPlayer(ChannelMessage.Type type) throws IOException {
-        LOGGER.info("Sending CREATE request to server");
-        sendMessage(new ChannelMessage(ChannelMessage.Event.CREATE, type));
+    public void createAudioPlayer(ChannelMessage.Type requestingType, Consumer<String> overwriteInput)
+            throws IOException {
+        waitingForResponse.on((IMessage msg) -> {
+            if (msg instanceof ChannelMessage chMsg) {
+                // WARN: A wild assumption is made here. Server will send a list of ClientStates
+                // ONLY to the client requesting to JOIN, the rest of the clients currently
+                // connected will not get this list. They recieve THIS client's state only.
+                ChannelMessage.Event event = chMsg.getEvent();
+                ChannelMessage.Type type = chMsg.getType();
+                String chId = chMsg.getChannelId();
+                if (requestingType != type) {
+                    return false;
+                }
+                if (event == ChannelMessage.Event.CREATE || event == ChannelMessage.Event.FAILURE) {
+                    LOGGER.info("Got " + event.toString() + " event from server!");
+                    return true;
+                }
+            }
+
+            return false;
+        }, (IMessage msg) -> {
+            ChannelMessage chMsg = (ChannelMessage) msg;
+            if (chMsg.getEvent() == ChannelMessage.Event.FAILURE) {
+                LOGGER.error("Failed to join channel");
+                audioPlayer.close();
+                audioPlayer = null;
+                return;
+            }
+            overwriteInput
+                    .accept("/joinChannel " + ChannelMessage.convertType(requestingType) + " " + chMsg.getChannelId());
+
+        });
+
+        LOGGER.info("Sending CREATE request to server, type {}", requestingType);
+        sendMessage(new ChannelMessage(ChannelMessage.Event.CREATE, requestingType));
     }
 
     public void createAudioPlayer(ChannelMessage.Type requestingType, String id) throws IOException {
@@ -129,7 +161,7 @@ public class GUIBackend implements IClient {
                 if (chMsg.getClientStates() != null && chMsg.getState() != null) {
                     throw new RuntimeException("A list of clients and a client state is sent!");
                 }
-                if (!chId.equals(id) && requestingType == type) {
+                if (!chId.equals(id) && requestingType != type) {
                     return false;
                 }
                 if (event == ChannelMessage.Event.JOIN || event == ChannelMessage.Event.FAILURE) {

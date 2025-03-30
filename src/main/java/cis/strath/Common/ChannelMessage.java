@@ -26,6 +26,13 @@ public class ChannelMessage extends SystemMessage {
         VIDEO, VOICE
     }
 
+    public static String convertType(ChannelMessage.Type type) {
+        return switch (type) {
+            case VIDEO -> "video";
+            case VOICE -> "voice";
+        };
+    }
+
     public enum Event {
         JOIN, LEAVE, CREATE, FAILURE
     }
