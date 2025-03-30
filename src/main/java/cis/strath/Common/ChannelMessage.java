@@ -8,6 +8,7 @@ import cis.strath.Packet.ClientState;
 public class ChannelMessage extends SystemMessage {
     private String channelId;
     private ClientState state;
+    private Type type; // WARN: Cannot be null
 
     public ClientState getState() {
         return state;
@@ -17,6 +18,11 @@ public class ChannelMessage extends SystemMessage {
 
     public List<ClientState> getClientStates() {
         return clientStates;
+    }
+
+    // WARN: UDP packets are not guaranteed to be delivered.
+    public enum Type {
+        VIDEO, VOICE
     }
 
     public enum Event {
@@ -45,25 +51,34 @@ public class ChannelMessage extends SystemMessage {
         return channelId;
     }
 
-    public ChannelMessage(Event event) {
-        super(event);
+    public ChannelMessage(Event object) throws Exception {
+        super(object); // WARN: This now needs to be illegal
+        throw new Exception("Cannot create ChannelMessage from object");
     }
 
-    public ChannelMessage(Event event, String channelId) {
+    public ChannelMessage(Object object) throws Exception {
+        super(object);
+        throw new Exception("Cannot create ChannelMessage from object");
+    }
+
+    public ChannelMessage(Event event, Type type) {
         super(event);
+
+    }
+
+    public ChannelMessage(Event event, Type type, String channelId) {
+        this(event, type);
         this.channelId = channelId;
     }
 
-    public ChannelMessage(Event event, String channelId, List<ClientState> clientStates) {
-        super(event);
+    public ChannelMessage(Event event, Type type, String channelId, List<ClientState> clientStates) {
+        this(event, type, channelId);
         this.state = null;
-        this.channelId = channelId;
         this.clientStates = clientStates;
     }
 
-    public ChannelMessage(ChannelMessage.Event event, String channelId, ClientState state) {
-        super(event);
-        this.channelId = channelId;
+    public ChannelMessage(Event event, Type type, String channelId, ClientState state) {
+        this(event, type, channelId);
         this.state = state;
         this.clientStates = null;
     }

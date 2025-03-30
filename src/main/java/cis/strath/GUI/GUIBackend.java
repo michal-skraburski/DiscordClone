@@ -1,6 +1,7 @@
 package cis.strath.GUI;
 
 import cis.strath.Common.*;
+import cis.strath.Common.ChannelMessage.Type;
 import cis.strath.Interface.IClient;
 import cis.strath.Interface.IMessage;
 import cis.strath.Packet.ClientState;
@@ -107,7 +108,7 @@ public class GUIBackend implements IClient {
 
     public void createAudioPlayer() throws IOException {
         LOGGER.info("Sending CREATE request to server");
-        sendMessage(new ChannelMessage(ChannelMessage.Event.CREATE));
+        sendMessage(new ChannelMessage(ChannelMessage.Event.CREATE, ChannelMessage.Type.VOICE));
     }
 
     public void createAudioPlayer(String id) throws IOException {
