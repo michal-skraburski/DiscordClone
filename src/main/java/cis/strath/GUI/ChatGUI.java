@@ -9,8 +9,15 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -26,6 +33,7 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.bytedeco.javacpp.Loader;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -115,7 +123,8 @@ public class ChatGUI extends Application {
                             double screenWidth = Screen.getPrimary().getVisualBounds().getWidth();
                             double screenHeight = Screen.getPrimary().getVisualBounds().getHeight();
                             // Open in default resolution or scale it if it's too big
-                            double scale = Math.min(1.0, Math.min(screenWidth / naturalWidth, screenHeight / naturalHeight));
+                            double scale = Math.min(1.0,
+                                    Math.min(screenWidth / naturalWidth, screenHeight / naturalHeight));
                             largeView.setFitWidth(naturalWidth * scale);
                             largeView.setFitHeight(naturalHeight * scale);
                             Scene scene = new Scene(new BorderPane(largeView));
@@ -161,7 +170,8 @@ public class ChatGUI extends Application {
                                         double videoHeight = media.getHeight();
                                         double screenWidth = Screen.getPrimary().getVisualBounds().getWidth() * 0.9;
                                         double screenHeight = Screen.getPrimary().getVisualBounds().getHeight() * 0.9;
-                                        double scale = Math.min(1.0, Math.min(screenWidth / videoWidth, screenHeight / videoHeight));
+                                        double scale = Math.min(1.0,
+                                                Math.min(screenWidth / videoWidth, screenHeight / videoHeight));
                                         double newWidth = videoWidth * scale;
                                         double newHeight = videoHeight * scale;
                                         largeMediaView.setFitWidth(newWidth);

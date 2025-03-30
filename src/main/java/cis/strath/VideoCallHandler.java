@@ -8,6 +8,8 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
+import org.bytedeco.javacpp.Loader;
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfByte;
 import org.opencv.imgcodecs.Imgcodecs;
@@ -33,6 +35,10 @@ public class VideoCallHandler {
     private final String remoteHost = "localhost";
 
     private VideoCapture capture;
+    static {
+
+        Loader.load(org.bytedeco.opencv.opencv_java.class);
+    }
 
     /**
      * Creates a new stage and chooses the sendPort and receivePort
@@ -91,7 +97,8 @@ public class VideoCallHandler {
     }
 
     /**
-     * Captures frames from the camera, encodes each as jpeg and sends to another client
+     * Captures frames from the camera, encodes each as jpeg and sends to another
+     * client
      */
     private void startSending() {
         capture = new VideoCapture(0);
@@ -170,7 +177,8 @@ public class VideoCallHandler {
                 // Read the size of the byte array
                 byte[] lengthBytes = new byte[4];
                 int r = is.read(lengthBytes);
-                if (r != 4) break;
+                if (r != 4)
+                    break;
                 int length = ByteBuffer.wrap(lengthBytes).getInt();
 
                 // Read the byte array
@@ -178,7 +186,8 @@ public class VideoCallHandler {
                 int offset = 0;
                 while (offset < length) {
                     int count = is.read(frameBytes, offset, length - offset);
-                    if (count == -1) break;
+                    if (count == -1)
+                        break;
                     offset += count;
                 }
 
