@@ -82,4 +82,8 @@ public class ChannelMessage extends SystemMessage {
         this.state = state;
         this.clientStates = null;
     }
+
+    public Type getType() {
+        return type;
+    }
 }

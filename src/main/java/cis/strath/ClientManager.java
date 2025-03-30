@@ -62,23 +62,31 @@ public class ClientManager implements IClientManager {
             LOGGER.warn("No state passed in ChannelMessage");
         }
 
+        ChannelMessage.Type type = message.getType(); // WARN: Cannot be null
+        if (type == null) {
+            LOGGER.error("ChannelMessage type cannot be null");
+            throw new RuntimeException("ChannelMessage type cannot be null");
+        }
+
         try {
             switch (message.getEvent()) {
                 case CREATE:
                     String chId = String.valueOf(Math.floor(Math.random() * 2000));
                     channelServer.createChannel(chId);
-                    broadcast(new ChannelMessage(Event.CREATE, chId), null);
+                    broadcast(new ChannelMessage(Event.CREATE, type, chId), null);
                     break;
                 case JOIN:
                     chId = message.getChannelId();
                     success = channelServer.addClientToChannel(chId, sender);
                     if (success) {
                         sender.sendMessage(
-                                new ChannelMessage(Event.JOIN, chId, channelServer.getClients(chId)));
-                        broadcast(new ChannelMessage(Event.JOIN, chId, ((ClientConnection) sender).getClientState()),
+                                new ChannelMessage(Event.JOIN, type, chId, channelServer.getClients(chId)));
+                        broadcast(
+                                new ChannelMessage(Event.JOIN, type, chId,
+                                        ((ClientConnection) sender).getClientState()),
                                 null);
                     } else {
-                        sender.sendMessage(new ChannelMessage(Event.FAILURE));
+                        sender.sendMessage(new ChannelMessage(Event.FAILURE, type));
                     }
                     break;
                 case LEAVE:
@@ -86,12 +94,14 @@ public class ClientManager implements IClientManager {
                     success = channelServer.removeClientFromChannel(chId, sender);
                     if (success) {
                         sender.sendMessage(
-                                new ChannelMessage(Event.LEAVE, chId));
-                        broadcast(new ChannelMessage(Event.LEAVE, chId, ((ClientConnection) sender).getClientState()),
+                                new ChannelMessage(Event.LEAVE, type, chId));
+                        broadcast(
+                                new ChannelMessage(Event.LEAVE, type, chId,
+                                        ((ClientConnection) sender).getClientState()),
                                 null);
 
                     } else {
-                        sender.sendMessage(new ChannelMessage(Event.FAILURE));
+                        sender.sendMessage(new ChannelMessage(Event.FAILURE, type));
                     }
                     break;
             }
