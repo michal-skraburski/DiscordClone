@@ -335,7 +335,9 @@ public class GUIBackend implements IClient {
             inputStream.close();
         } catch (IOException e) {
             LOGGER.error("While closing: ", e);
-
+        }
+        if (audioPlayer != null) {
+            audioPlayer.close();
         }
         disconnect();
     }
