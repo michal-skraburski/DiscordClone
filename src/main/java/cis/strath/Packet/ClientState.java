@@ -6,11 +6,18 @@ import java.net.InetSocketAddress;
 import cis.strath.Common.Identity;
 
 public class ClientState implements Serializable {
-    protected Identity identity;
+    private Identity identity;
+    private InetSocketAddress audioAddress;
+    private InetSocketAddress videoAddress;
 
-    public ClientState(Identity identity, InetSocketAddress udpAddress) {
+    public ClientState(Identity identity, InetSocketAddress audioAddress, InetSocketAddress videoAddress) {
         this.identity = identity;
-        this.udpAddress = udpAddress;
+        this.audioAddress = audioAddress;
+        this.videoAddress = videoAddress;
+    }
+
+    public ClientState(Identity identity, InetSocketAddress audioAddress) {
+        this(identity, audioAddress, null);
     }
 
     public void setUdpAddress(InetSocketAddress udpAddress) {
@@ -23,16 +30,20 @@ public class ClientState implements Serializable {
         return identity;
     }
 
-    public InetSocketAddress getUdpAddress() {
-        return udpAddress;
+    public InetSocketAddress getAudioAddress() {
+        return audioAddress;
+    }
+
+    public InetSocketAddress getVideoAddress() {
+        return videoAddress;
     }
 
     public void setIdentity(Identity identity) {
         this.identity = identity;
     }
 
-    public void updateClientState(ClientState cs) {
-        this.identity = cs.getIdentity();
-        this.udpAddress = cs.getUdpAddress();
-    }
+//    public void updateClientState(ClientState cs) {
+//        this.identity = cs.getIdentity();
+//        this.udpAddress = cs.getUdpAddress();
+//    }
 }

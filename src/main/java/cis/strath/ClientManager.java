@@ -56,8 +56,8 @@ public class ClientManager implements IClientManager {
         LOGGER.info("Received channel message from {}", sender.getAddress());
         if (message.getState() != null) {
             ClientState state = message.getState();
-            LOGGER.info("Setting client state, {} & {}", state.getIdentity(), state.getUdpAddress());
-            ((ClientConnection) sender).setUDPAddress(message.getState().getUdpAddress());
+            LOGGER.info("Setting client state, {} & {}", state.getIdentity(), state.getAudioAddress());
+            ((ClientConnection) sender).setUDPAddress(message.getState().getAudioAddress());
             // WARN: Assuming Identity is correct. This could cause desync.
             // ((ClientConnection) sender).setIdentity(message.getState().getIdentity());
         } else {

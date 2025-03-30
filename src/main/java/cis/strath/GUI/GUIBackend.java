@@ -14,6 +14,15 @@ import java.net.Socket;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import cis.strath.Video.VideoChannel;
+import cis.strath.Video.VideoSink;
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import cis.strath.Audio.AudioChannel;
@@ -51,6 +60,7 @@ public class GUIBackend implements IClient {
     private int SERVER_PORT;
     private Socket socket;
     private AudioChannel audioPlayer;
+    private VideoChannel videoPlayer;
     private ObjectOutputStream outputStream;
     private ObjectInputStream inputStream;
     private Thread messageListenerThread;
@@ -182,12 +192,35 @@ public class GUIBackend implements IClient {
 
             audioPlayer.extendChannelList(chMsg.getClientStates());
             new Thread(audioPlayer).start();
+
+            if (requestingType == Type.VIDEO) {
+                Platform.runLater(() -> {
+                    ImageView localView = new ImageView();
+                    ImageView remoteView = new ImageView();
+                    VideoSink videoSink = new VideoSink(remoteView);
+
+                    VBox vbox = new VBox(
+                            new Label("Local Feed:"), localView,
+                            new Label("Remote Feed:"), remoteView
+                    );
+                    Stage videoStage = new Stage();
+                    videoStage.setScene(new Scene(vbox, 700, 600));
+                    videoStage.setTitle("Video Chat");
+                    videoStage.show();
+
+                    int videoPort = audioPlayer.getAddress().getPort() + 1;
+                    System.out.println("VIDEO PORT: " + videoPort);
+                    videoPlayer = new VideoChannel(id, videoSink, videoPort);
+                    videoPlayer.extendChannelList(chMsg.getClientStates());
+                    new Thread(videoPlayer).start();
+                });
+            }
         });
 
-        ClientState clientState = new ClientState(identity, audioPlayer.getAddress());
+        ClientState clientState = new ClientState(identity, audioPlayer.getAddress(), videoPlayer.getAddress());
 
         LOGGER.info("Sending JOIN request to server");
-        sendMessage(new ChannelMessage(ChannelMessage.Event.JOIN, ChannelMessage.Type.VOICE, id, clientState));
+        sendMessage(new ChannelMessage(ChannelMessage.Event.JOIN, requestingType, id, clientState));
 
     }
 
@@ -338,6 +371,9 @@ public class GUIBackend implements IClient {
         }
         if (audioPlayer != null) {
             audioPlayer.close();
+        }
+        if (videoPlayer != null) {
+            videoPlayer.close();
         }
         disconnect();
     }

@@ -7,8 +7,13 @@
     <list default="true" id="844a091d-78e8-40e7-b6be-40a0a80bbf42" name="Changes" comment="Added hashmap for video thumbnails">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/ChatGUI.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Audio/AudioChannel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Audio/AudioChannel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/ClientManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/ClientManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Common/Channel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Common/Channel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Common/ChannelMessage.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Common/ChannelMessage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Common/MultiChannel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Common/MultiChannel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/GUIBackend.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/GUI/GUIBackend.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/cis/strath/Packet/ClientState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/cis/strath/Packet/ClientState.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -26,7 +31,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="nonconcurrentChatTest" />
+        <entry key="$PROJECT_DIR$" value="p2pvideo" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -53,7 +58,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "updated__chatgui",
+    "git-widget-placeholder": "p2pcombined",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/University/Year3/Semester2/CS313/opencv_java4100.dll",
     "node.js.detected.package.eslint": "true",
