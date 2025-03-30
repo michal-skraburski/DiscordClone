@@ -72,7 +72,7 @@ public class ClientManager implements IClientManager {
         try {
             switch (message.getEvent()) {
                 case CREATE:
-                    String chId = String.valueOf(Math.floor(Math.random() * 2000));
+                    String chId = String.valueOf((int) Math.floor(Math.random() * 200000));
                     channelServer.createChannel(new ChannelState(chId, type));
                     broadcast(new ChannelMessage(Event.CREATE, type, chId), null);
                     break;
