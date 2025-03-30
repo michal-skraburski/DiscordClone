@@ -2,6 +2,7 @@ package cis.strath.Common;
 
 import java.net.InetSocketAddress;
 import java.util.List;
+import java.util.Objects;
 
 import cis.strath.Packet.ClientState;
 
@@ -63,12 +64,14 @@ public class ChannelMessage extends SystemMessage {
 
     public ChannelMessage(Event event, Type type) {
         super(event);
-
+        Objects.requireNonNull(type);
+        Objects.requireNonNull(event);
     }
 
     public ChannelMessage(Event event, Type type, String channelId) {
         this(event, type);
         this.channelId = channelId;
+        Objects.requireNonNull(event);
     }
 
     public ChannelMessage(Event event, Type type, String channelId, List<ClientState> clientStates) {
