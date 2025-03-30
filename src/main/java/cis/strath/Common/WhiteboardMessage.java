@@ -5,7 +5,7 @@ import java.awt.Color;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class WhiteboardMessage implements IMessage, Serializable {
+public class WhiteboardMessage extends SystemMessage {
     public enum Type {
         DRAW_PIXEL,
         DRAW_LINE,
@@ -24,6 +24,7 @@ public class WhiteboardMessage implements IMessage, Serializable {
     private final LocalDateTime timestamp;
 
     public WhiteboardMessage(Type type, int x1, int y1, int x2, int y2, Color color, Identity identity) {
+        super();
         this.type = type;
         this.x1 = x1;
         this.y1 = y1;

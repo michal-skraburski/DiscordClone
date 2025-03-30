@@ -8,6 +8,12 @@ import cis.strath.Interface.IMessage;
 public class SystemMessage implements Serializable, IMessage {
     Object content;
 
+    public SystemMessage() {
+        content = null;
+        // This is a fix for those types of messages that don't need to have a content
+        // But also shouldn't need to be saved into the Chat History
+    }
+
     public SystemMessage(Object content) {
         this.content = content;
     }
