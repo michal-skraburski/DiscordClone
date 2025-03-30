@@ -1,11 +1,11 @@
 package cis.strath.Packet;
 
 import java.io.IOException;
-import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map.Entry;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import cis.strath.ClientConnection;
 import cis.strath.Common.ChannelMessage;
@@ -16,17 +16,18 @@ import org.apache.logging.log4j.Logger;
 
 public class ChannelServer {
     private static final Logger LOGGER = LogManager.getLogger(ChannelServer.class);
-    private final ConcurrentHashMap<String, ArrayList<IClientConnection>> channelList;
+    private final HashMap<ChannelState, ArrayList<IClientConnection>> channelList;
+    private ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
     public ChannelServer() {
-        channelList = new ConcurrentHashMap<>();
+        channelList = new HashMap<>();
     }
 
-    public void createChannel(String channelId) {
+    public void createChannel(ChannelState channelId) {
         channelList.put(channelId, new ArrayList<IClientConnection>());
     }
 
-    public void addChannel(String channelId, IClientConnection client) {
+    public void addChannel(ChannelState channelId, IClientConnection client) {
         ArrayList<IClientConnection> clients = new ArrayList<IClientConnection>();
         clients.add(client);
         channelList.put(channelId, clients);
@@ -34,57 +35,92 @@ public class ChannelServer {
     }
 
     public boolean removeChannel(String channelId) {
-        if (channelId.contains(channelId)) {
-            channelList.remove(channelId);
-            return true;
+        try {
+            lock.writeLock().lock();
+            for (Entry<ChannelState, ArrayList<IClientConnection>> entry : channelList.entrySet()) {
+                if (entry.getKey().channelId().equals(channelId)) {
+                    channelList.remove(entry.getKey());
+                    return true;
+                }
+            }
+        } finally {
+            lock.writeLock().unlock();
         }
-
         return false;
     }
 
     public void removeClientFromAnyChannel(IClientConnection client) {
-        for (Entry<String, ArrayList<IClientConnection>> entry : channelList.entrySet()) {
-            List<IClientConnection> clients = entry.getValue();
-            if (clients.contains(client)) {
-                clients.remove(client);
+        try {
+            lock.writeLock().lock();
+            for (Entry<ChannelState, ArrayList<IClientConnection>> entry : channelList.entrySet()) {
+                List<IClientConnection> clients = entry.getValue();
+                if (clients.contains(client)) {
+                    clients.remove(client);
+                }
             }
+        } finally {
+            lock.writeLock().unlock();
         }
     }
 
     public boolean removeClientFromChannel(String channelId, IClientConnection client) {
-
-        if (channelList.containsKey(channelId)) {
-            // TODO: The user may not be in the client collection, add a better handler
-            channelList.get(channelId).remove(client);
-            return true;
-        } else {
-            return false;
-        }
-
-    }
-
-    public void sendBroadcast(String channelId, ChannelMessage message) {
-        channelList.get(channelId).forEach(client -> {
-            try {
-                client.sendMessage(message);
-            } catch (IOException e) {
-                LOGGER.error("Failed to send message to client", e);
+        try {
+            lock.writeLock().lock();
+            for (Entry<ChannelState, ArrayList<IClientConnection>> entry : channelList.entrySet()) {
+                if (entry.getKey().channelId().equals(channelId)) {
+                    entry.getValue().remove(client);
+                    return true;
+                }
             }
-        });
+            lock.writeLock().unlock();
+        } catch (Exception e) {
+            LOGGER.error("Failed to remove client from channel", e);
+        }
+
+        return false;
+
     }
 
-    public boolean addClientToChannel(String channelId, IClientConnection client) {
-        if (channelList.containsKey(channelId)) {
-            channelList.get(channelId).add(client);
-            // TODO: The user may already be in the client collection, add better handler
-            return true;
-        } else {
-            return false;
+    public void sendBroadcast(ChannelState channelId, ChannelMessage message) {
+        try {
+            lock.readLock().lock();
+            channelList.get(channelId).forEach(client -> {
+                try {
+                    client.sendMessage(message);
+                } catch (IOException e) {
+                    LOGGER.error("Failed to send message to client", e);
+                }
+            });
+        } finally {
+            lock.readLock().unlock();
         }
     }
 
-    public List<ClientState> getClients(String chId) {
-        return channelList.get(chId).stream().map(client -> ((ClientConnection) client).getClientState()).toList();
+    public boolean addClientToChannel(ChannelState channelId, IClientConnection client) {
+        try {
+            lock.readLock().lock();
+            if (channelList.containsKey(channelId)) {
+                channelList.get(channelId).add(client);
+                // TODO: The user may already be in the client collection, add better handler
+                return true;
+            } else {
+                return false;
+            }
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    public List<ClientState> getClients(ChannelState chId) {
+        List<ClientState> clients;
+        try {
+            lock.readLock().lock();
+            clients = channelList.get(chId).stream().map(client -> ((ClientConnection) client).getClientState())
+                    .toList();
+        } finally {
+            lock.readLock().unlock();
+        }
+        return clients;
     }
 
 }
