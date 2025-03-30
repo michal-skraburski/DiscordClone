@@ -80,6 +80,7 @@ public class ClientManager implements IClientManager {
                     chId = message.getChannelId();
                     ChannelMessage.Type chType = channelServer.getChannelType(chId);
                     if (type != channelServer.getChannelType(chId)) {
+                        LOGGER.error("Incorrect channel type passed, recieved {}, got {}", type, chType);
                         sender.sendMessage(new ChannelMessage(Event.FAILURE, chType));
                         return;
                     }
@@ -100,6 +101,7 @@ public class ClientManager implements IClientManager {
                     success = channelServer.removeClientFromChannel(chId, sender);
                     chType = channelServer.getChannelType(chId);
                     if (type != channelServer.getChannelType(chId)) {
+                        LOGGER.error("Incorrect channel type passed, recieved {}, got {}", type, chType);
                         sender.sendMessage(new ChannelMessage(Event.FAILURE, chType));
                         return;
                     }
