@@ -97,6 +97,17 @@ public class ChatGUI extends Application {
 
     }
 
+    private ChannelMessage.Type validateChannelType(String type) {
+        switch (type.toLowerCase()) {
+            case "audio":
+                return ChannelMessage.Type.VOICE;
+            case "video":
+                return ChannelMessage.Type.VIDEO;
+            default:
+                return null;
+        }
+    }
+
     private void handleUserSend() {
         String content = messageInput.getText().trim();
         if (content.startsWith("/")) { // This is a command
@@ -106,21 +117,36 @@ public class ChatGUI extends Application {
             try {
                 switch (args[0]) {
                     case "createChannel":
-                        client.createAudioPlayer();
+                        if (args.length > 1) {
+                            ChannelMessage.Type type = validateChannelType(args[1]);
+                            if (type != null) {
+                                client.createAudioPlayer(type);
+                            } else {
+                                showError("Type arg is not valid, must be 'video' or 'voice'", new Exception());
+                            }
+                        } else {
+                            showError("Args are invalid, usage: createChannel <type>", new Exception());
+                        }
                         break;
                     case "joinChannel":
                         if (args.length > 1) {
-                            LOGGER.info("Joining channel: {}", args[1]);
-                            client.createAudioPlayer(args[1]);
+                            LOGGER.info("Joining channel: {}", args[2]);
+
+                            ChannelMessage.Type type = validateChannelType(args[1]);
+                            if (type != null) {
+                                client.createAudioPlayer(type, args[2]);
+                            } else {
+                                showError("Type arg is not valid, must be 'video' or 'voice'", new Exception());
+                            }
                         } else {
-                            showError("No id passed", new Exception());
+                            showError("Args are invalid, usage: joinChannel <type> <chId>", new Exception());
                         }
                         break;
                     case "leaveChannel":
                         if (args.length > 1) {
                             // Not implemented
                         } else {
-                            showError("No id passed", new Exception());
+                            showError("Args are invalid, usage: leaveChannel <type> <chId>", new Exception());
                         }
                         break;
                 }
