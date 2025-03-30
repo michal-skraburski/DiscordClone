@@ -71,6 +71,7 @@ public class ChannelMessage extends SystemMessage {
 
     public ChannelMessage(Event event, Type type) {
         super(event);
+        this.type = type;
         Objects.requireNonNull(type);
         Objects.requireNonNull(event);
     }
