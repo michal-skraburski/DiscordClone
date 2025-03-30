@@ -18,6 +18,7 @@ import cis.strath.Interface.IClientConnection;
 import cis.strath.Interface.IClientManager;
 import cis.strath.Interface.IMessage;
 import cis.strath.Packet.ChannelServer;
+import cis.strath.Packet.ChannelState;
 import cis.strath.Packet.ClientState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -72,11 +73,16 @@ public class ClientManager implements IClientManager {
             switch (message.getEvent()) {
                 case CREATE:
                     String chId = String.valueOf(Math.floor(Math.random() * 2000));
-                    channelServer.createChannel(chId);
+                    channelServer.createChannel(new ChannelState(chId, type));
                     broadcast(new ChannelMessage(Event.CREATE, type, chId), null);
                     break;
                 case JOIN:
                     chId = message.getChannelId();
+                    ChannelMessage.Type chType = channelServer.getChannelType(chId);
+                    if (type != channelServer.getChannelType(chId)) {
+                        sender.sendMessage(new ChannelMessage(Event.FAILURE, chType));
+                        return;
+                    }
                     success = channelServer.addClientToChannel(chId, sender);
                     if (success) {
                         sender.sendMessage(
@@ -92,6 +98,11 @@ public class ClientManager implements IClientManager {
                 case LEAVE:
                     chId = message.getChannelId();
                     success = channelServer.removeClientFromChannel(chId, sender);
+                    chType = channelServer.getChannelType(chId);
+                    if (type != channelServer.getChannelType(chId)) {
+                        sender.sendMessage(new ChannelMessage(Event.FAILURE, chType));
+                        return;
+                    }
                     if (success) {
                         sender.sendMessage(
                                 new ChannelMessage(Event.LEAVE, type, chId));

@@ -63,6 +63,20 @@ public class ChannelServer {
         }
     }
 
+    public ChannelMessage.Type getChannelType(String channelId) {
+        try {
+            lock.readLock().lock();
+            for (Entry<ChannelState, ArrayList<IClientConnection>> entry : channelList.entrySet()) {
+                if (entry.getKey().channelId().equals(channelId)) {
+                    return entry.getKey().type();
+                }
+            }
+        } finally {
+            lock.readLock().unlock();
+        }
+        return null;
+    }
+
     public boolean removeClientFromChannel(String channelId, IClientConnection client) {
         try {
             lock.writeLock().lock();
@@ -96,26 +110,28 @@ public class ChannelServer {
         }
     }
 
-    public boolean addClientToChannel(ChannelState channelId, IClientConnection client) {
+    public boolean addClientToChannel(String channelId, IClientConnection client) {
         try {
             lock.readLock().lock();
-            if (channelList.containsKey(channelId)) {
-                channelList.get(channelId).add(client);
-                // TODO: The user may already be in the client collection, add better handler
-                return true;
-            } else {
-                return false;
+            for (Entry<ChannelState, ArrayList<IClientConnection>> entry : channelList.entrySet()) {
+                if (entry.getKey().channelId().equals(channelId)) {
+                    entry.getValue().add(client);
+                    return true;
+                }
             }
+            return false;
         } finally {
             lock.readLock().unlock();
         }
     }
 
-    public List<ClientState> getClients(ChannelState chId) {
+    public List<ClientState> getClients(String chId) {
         List<ClientState> clients;
         try {
             lock.readLock().lock();
-            clients = channelList.get(chId).stream().map(client -> ((ClientConnection) client).getClientState())
+            ChannelState chState = channelList.keySet().stream().filter(ch -> ch.channelId().equals(chId)).findFirst()
+                    .orElse(null);
+            clients = channelList.get(chState).stream().map(client -> ((ClientConnection) client).getClientState())
                     .toList();
         } finally {
             lock.readLock().unlock();
