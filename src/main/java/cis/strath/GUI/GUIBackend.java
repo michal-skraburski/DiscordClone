@@ -320,7 +320,8 @@ public class GUIBackend implements IClient {
             return new SystemMessage("New channel: " + chMsg.getChannelId());
         }
         if (event == ChannelMessage.Event.JOIN) {
-            if (audioPlayer != null && audioPlayer.getChannelId() == chMsg.getChannelId()) {
+
+            if (audioPlayer != null && audioPlayer.getChannelId().equals(chMsg.getChannelId())) {
                 if (chMsg.getState() == null) {
                     LOGGER.fatal("Got Channel Event JOIN, but no STATE!");
                 }
@@ -329,8 +330,12 @@ public class GUIBackend implements IClient {
                     audioPlayer.addChannel(chMsg.getState());
                     return new SystemMessage("New user joined the channel.");
                 }
+            } else if (audioPlayer != null) {
+                LOGGER.warn("Audio player is not null");
+            } else {
+                LOGGER.warn("Channel ID does not match audio player's channel ID");
             }
-            if (videoPlayer != null && videoPlayer.getChannelId() == chMsg.getChannelId()) {
+            if (videoPlayer != null && videoPlayer.getChannelId().equals(chMsg.getChannelId())) {
                 if (chMsg.getState() == null) {
                     LOGGER.fatal("Got Channel Event JOIN, but no STATE!");
                 }
@@ -339,10 +344,16 @@ public class GUIBackend implements IClient {
                     videoPlayer.addChannel(chMsg.getState());
                     return new SystemMessage("New user joined the channel.");
                 }
+            } else if (videoPlayer != null) {
+                LOGGER.warn("Video player is not null, channel Id's are {} and {} ", chMsg.getChannelId(),
+                        videoPlayer.getChannelId());
+            } else {
+                LOGGER.warn("Channel ID does not match video player's channel ID");
             }
+            return new SystemMessage("New user joined a channel: " + chMsg.getChannelId());
         }
         if (event == ChannelMessage.Event.LEAVE) {
-            if (audioPlayer != null && audioPlayer.getChannelId() == chMsg.getChannelId()) {
+            if (audioPlayer != null && audioPlayer.getChannelId().equals(chMsg.getChannelId())) {
                 if (chMsg.getState() == null) {
                     LOGGER.fatal("Got Channel Event LEAVE, but no STATE!");
                 }
@@ -351,6 +362,10 @@ public class GUIBackend implements IClient {
                     audioPlayer.removeChannel(chMsg.getState());
                     return new SystemMessage("User left the channel. ");
                 }
+            } else if (audioPlayer != null) {
+                LOGGER.warn("Audio player is not null");
+            } else {
+                LOGGER.warn("Channel ID does not match audio player's channel ID");
             }
             if (videoPlayer != null && videoPlayer.getChannelId() == chMsg.getChannelId()) {
                 if (chMsg.getState() == null) {
@@ -361,7 +376,13 @@ public class GUIBackend implements IClient {
                     videoPlayer.removeChannel(chMsg.getState());
                     return new SystemMessage("User left the channel. ");
                 }
+            } else if (videoPlayer != null) {
+                LOGGER.warn("Video player is not null, channelId's are {} and {} ", chMsg.getChannelId(),
+                        videoPlayer.getChannelId());
+            } else {
+                LOGGER.warn("Channel ID does not match video player's channel ID");
             }
+            return new SystemMessage("User left a channel: " + chMsg.getChannelId());
         }
         return null;
     }

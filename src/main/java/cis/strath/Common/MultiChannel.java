@@ -30,6 +30,7 @@ public abstract class MultiChannel extends Channel {
             LOGGER.error("Channel {} does not have a UDP address", channel);
             return;
         }
+        LOGGER.info("Adding channel {}", channel.getUdpAddress());
         this.channels.add(channel);
     }
 
