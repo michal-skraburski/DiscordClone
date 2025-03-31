@@ -95,17 +95,23 @@ public class ChannelServer {
 
     }
 
-    public void sendBroadcast(ChannelState channelId, ChannelMessage message) {
+    public void sendBroadcast(String channelId, ChannelMessage message) {
         try {
             lock.readLock().lock();
-            channelList.get(channelId).forEach(client -> {
-                try {
-                    client.sendMessage(message);
-                } catch (IOException e) {
-                    LOGGER.error("Failed to send message to client", e);
+            for (Entry<ChannelState, ArrayList<IClientConnection>> entry : channelList.entrySet()) {
+                if (entry.getKey().channelId().equals(channelId)) {
+                    entry.getValue().forEach(client -> {
+                        try {
+                            client.sendMessage(message);
+                        } catch (IOException e) {
+                            LOGGER.error("Failed to send message to client", e);
+                        }
+                    });
                 }
-            });
-        } finally {
+            }
+        } finally
+
+        {
             lock.readLock().unlock();
         }
     }

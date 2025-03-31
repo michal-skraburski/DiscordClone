@@ -106,6 +106,8 @@ public class ClientManager implements IClientManager {
                     }
                     sender.sendMessage(
                             new ChannelMessage(Event.JOIN, type, chId, channelServer.getClients(chId)));
+
+                    channelServer.sendBroadcast(chId, message);
                     channelServer.addClientToChannel(chId, sender);
                     break;
                 case LEAVE:
