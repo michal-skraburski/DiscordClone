@@ -1,7 +1,6 @@
 package cis.strath;
 
-import cis.strath.Common.SafeWhiteboardState;
-import cis.strath.Common.UnsafeWhiteboardState;
+import cis.strath.ThreadError.*;
 import cis.strath.Interface.IWhiteboardState;
 import org.junit.jupiter.api.Test;
 import java.awt.Color;
@@ -32,15 +31,15 @@ public class WhiteboardStateTest {
                         int x = 50 + (j % 10);
                         int y = 50 + (j % 10);
                         Color color = new Color(threadId % 255, 0, 0);
-                        
+
                         whiteboard.drawPixel(x, y, color);
                         Color readColor = whiteboard.getPixel(x, y);
-                        
+
                         if (!color.equals(readColor)) {
                             raceConditionDetected.set(true);
                             failedOperations.incrementAndGet();
                         }
-                        
+
                         totalOperations.incrementAndGet();
                     }
                 } finally {
@@ -50,12 +49,12 @@ public class WhiteboardStateTest {
         }
 
         latch.await();
-        
+
         System.out.println("Unsafe Whiteboard Test Results:");
         System.out.println("Total operations: " + totalOperations.get());
         System.out.println("Failed operations: " + failedOperations.get());
         System.out.println("Race condition detected: " + raceConditionDetected.get());
-        
+
         assertTrue(raceConditionDetected.get(), "Race condition should be detected in unsafe version");
     }
 
@@ -75,12 +74,12 @@ public class WhiteboardStateTest {
                         int x = 50 + (j % 10);
                         int y = 50 + (j % 10);
                         Color color = new Color(threadId % 255, 0, 0);
-                        
+
                         if (!whiteboard.drawAndVerifyPixel(x, y, color)) {
                             raceConditionDetected.set(true);
                             failedOperations.incrementAndGet();
                         }
-                        
+
                         totalOperations.incrementAndGet();
                     }
                 } finally {
@@ -90,13 +89,13 @@ public class WhiteboardStateTest {
         }
 
         latch.await();
-        
+
         System.out.println("Safe Whiteboard Test Results:");
         System.out.println("Total operations: " + totalOperations.get());
         System.out.println("Failed operations: " + failedOperations.get());
         System.out.println("Race condition detected: " + raceConditionDetected.get());
-        
+
         assertFalse(raceConditionDetected.get(), "No race conditions should be detected in safe version");
         assertEquals(0, failedOperations.get(), "No operations should fail in safe version");
     }
-} 
+}

@@ -1,4 +1,4 @@
-package cis.strath.Common;
+package cis.strath.ThreadError;
 
 import cis.strath.Interface.IWhiteboardState;
 import java.awt.Color;
@@ -27,7 +27,7 @@ public class SafeWhiteboardState implements IWhiteboardState {
         this.pixels = new Color[width][height];
         this.listeners = new CopyOnWriteArrayList<>();
         this.stateLock = new ReentrantReadWriteLock();
-        
+
         // Initialize grid locks
         this.gridLocks = new Lock[width / GRID_SIZE + 1][height / GRID_SIZE + 1];
         for (int i = 0; i < gridLocks.length; i++) {
@@ -63,8 +63,9 @@ public class SafeWhiteboardState implements IWhiteboardState {
 
     @Override
     public void drawPixel(int x, int y, Color color) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return;
-        
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return;
+
         // Simulate some work to demonstrate thread safety
         try {
             Thread.sleep(1);
@@ -74,7 +75,7 @@ public class SafeWhiteboardState implements IWhiteboardState {
 
         int gridX = getGridX(x);
         int gridY = getGridY(y);
-        
+
         gridLocks[gridX][gridY].lock();
         try {
             pixels[x][y] = color;
@@ -86,11 +87,12 @@ public class SafeWhiteboardState implements IWhiteboardState {
 
     // New method for atomic draw and verify
     public boolean drawAndVerifyPixel(int x, int y, Color color) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return false;
-        
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return false;
+
         int gridX = getGridX(x);
         int gridY = getGridY(y);
-        
+
         gridLocks[gridX][gridY].lock();
         try {
             pixels[x][y] = color;
@@ -112,7 +114,8 @@ public class SafeWhiteboardState implements IWhiteboardState {
         while (true) {
             drawPixel(x1, y1, color);
 
-            if (x1 == x2 && y1 == y2) break;
+            if (x1 == x2 && y1 == y2)
+                break;
 
             int e2 = 2 * err;
             if (e2 > -dy) {
@@ -128,11 +131,12 @@ public class SafeWhiteboardState implements IWhiteboardState {
 
     @Override
     public Color getPixel(int x, int y) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return null;
-        
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return null;
+
         int gridX = getGridX(x);
         int gridY = getGridY(y);
-        
+
         gridLocks[gridX][gridY].lock();
         try {
             return pixels[x][y];
@@ -202,4 +206,4 @@ public class SafeWhiteboardState implements IWhiteboardState {
             }
         }
     }
-} 
+}

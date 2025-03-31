@@ -1,4 +1,4 @@
-package cis.strath.Common;
+package cis.strath.ThreadError;
 
 import cis.strath.Interface.IWhiteboardState;
 import java.awt.Color;
@@ -33,14 +33,15 @@ public class UnsafeWhiteboardState implements IWhiteboardState {
 
     @Override
     public void drawPixel(int x, int y, Color color) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return;
-        
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return;
+
         try {
             Thread.sleep(1);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        
+
         pixels[x][y] = color;
         notifyListeners(x, y, color);
     }
@@ -56,7 +57,8 @@ public class UnsafeWhiteboardState implements IWhiteboardState {
         while (true) {
             drawPixel(x1, y1, color);
 
-            if (x1 == x2 && y1 == y2) break;
+            if (x1 == x2 && y1 == y2)
+                break;
 
             int e2 = 2 * err;
             if (e2 > -dy) {
@@ -72,7 +74,8 @@ public class UnsafeWhiteboardState implements IWhiteboardState {
 
     @Override
     public Color getPixel(int x, int y) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return null;
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return null;
         return pixels[x][y];
     }
 
@@ -123,4 +126,4 @@ public class UnsafeWhiteboardState implements IWhiteboardState {
             }
         }
     }
-} 
+}
