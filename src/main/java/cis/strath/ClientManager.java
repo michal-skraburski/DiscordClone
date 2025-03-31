@@ -104,27 +104,23 @@ public class ClientManager implements IClientManager {
                         sender.sendMessage(new ChannelMessage(Event.FAILURE, chType));
                         return;
                     }
-                    success = channelServer.addClientToChannel(chId, sender);
-                    if (success) {
-                        sender.sendMessage(
-                                new ChannelMessage(Event.JOIN, type, chId, channelServer.getClients(chId)));
-                        broadcast(
-                                new ChannelMessage(Event.JOIN, type, chId,
-                                        ((ClientConnection) sender).getClientState()),
-                                null);
-                    } else {
-                        sender.sendMessage(new ChannelMessage(Event.FAILURE, type));
-                    }
+                    sender.sendMessage(
+                            new ChannelMessage(Event.JOIN, type, chId, channelServer.getClients(chId)));
+                    channelServer.addClientToChannel(chId, sender);
+                    broadcast(
+                            new ChannelMessage(Event.JOIN, type, chId,
+                                    ((ClientConnection) sender).getClientState()),
+                            null);
                     break;
                 case LEAVE:
                     chId = message.getChannelId();
-                    success = channelServer.removeClientFromChannel(chId, sender);
                     chType = channelServer.getChannelType(chId);
                     if (type != channelServer.getChannelType(chId)) {
                         LOGGER.error("Incorrect channel type passed, recieved {}, got {}", type, chType);
                         sender.sendMessage(new ChannelMessage(Event.FAILURE, chType));
                         return;
                     }
+                    success = channelServer.removeClientFromChannel(chId, sender);
                     if (success) {
                         sender.sendMessage(
                                 new ChannelMessage(Event.LEAVE, type, chId));
