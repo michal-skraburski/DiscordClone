@@ -70,7 +70,7 @@ public class ClientConnection implements IClientConnection {
                 LOGGER.trace(e);
             }
             LOGGER.info("Client connected {}, from {}", identity.username(), clientAddress);
-            List<Message> chatHistory = clientManager.getChat().getChatHistory();
+            List<IMessage> chatHistory = clientManager.getChat().getChatHistory();
 
             sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
             sendMessage(new BulkMessage(chatHistory));

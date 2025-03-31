@@ -288,7 +288,7 @@ public class GUIBackend implements IClient {
                             continue;
                         }
                         if (msg instanceof BulkMessage) {
-                            List<Message> msgs = ((BulkMessage) msg).messages();
+                            List<IMessage> msgs = ((BulkMessage) msg).messages();
                             msgs.forEach((historyMsg) -> appendMessageToUI.accept((IMessage) historyMsg));
                         } else {
                             appendMessageToUI.accept((IMessage) msg);

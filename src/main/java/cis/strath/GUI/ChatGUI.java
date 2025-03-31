@@ -394,7 +394,7 @@ public class ChatGUI extends Application {
 
                 FileMessage fileMessage = new FileMessage(client.getIdentity(), file.getName(), fileData);
                 client.sendMessage(fileMessage);
-                appendMessageToUI(fileMessage);
+                //appendMessageToUI(fileMessage);
             } catch (IOException e) {
                 LOGGER.error(e);
                 showError("Error sending file: ", e);

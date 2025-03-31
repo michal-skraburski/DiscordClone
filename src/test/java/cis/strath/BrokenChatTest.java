@@ -3,6 +3,7 @@ package cis.strath;
 import cis.strath.Common.Message;
 import cis.strath.Interface.IChat;
 
+import cis.strath.Interface.IMessage;
 import org.junit.Test;
 
 import cis.strath.Common.Identity;
@@ -49,7 +50,7 @@ public class BrokenChatTest {
                 try {
                     // read while switch is true
                     while (running[0]) {
-                        Message message = chat.getMessage();
+                        IMessage message = chat.getMessage();
                         if (message != null) {
                             synchronized (lock) {
                                 messageCounter++;
