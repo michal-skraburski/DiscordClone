@@ -46,8 +46,17 @@ public class ClientManager implements IClientManager {
     }
 
     @Override
-    public void removeClient(InetSocketAddress clientAddress) {
+    public void removeClient(InetSocketAddress clientAddress, IClientConnection client) {
         clients.remove(clientAddress);
+        channelServer.removeClientFromAnyChannel(client);
+        try {
+            broadcast(
+                    new SystemMessage(
+                            "User left: " + client.getIdentity().username()),
+                    null);
+        } catch (InterruptedException e) {
+            LOGGER.error("Error broadcasting user left message", e);
+        }
         System.out.println("Client removed: " + clientAddress + ". Total clients: " + clients.size());
     }
 
@@ -183,7 +192,7 @@ public class ClientManager implements IClientManager {
                     client.sendMessage(message);
                 } catch (IOException e) {
                     System.out.println("Failed to send to client, removing: " + client.getAddress());
-                    removeClient(client.getAddress());
+                    removeClient(client.getAddress(), client);
                 }
             }
         }
@@ -216,7 +225,7 @@ public class ClientManager implements IClientManager {
                 client.sendMessage(message);
             } catch (IOException e) {
                 System.out.println("Failed to send to client, removing: " + client.getAddress());
-                removeClient(client.getAddress());
+                removeClient(client.getAddress(), client);
             }
         }
     }

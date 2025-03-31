@@ -8,7 +8,7 @@ public interface IClientManager {
 
     IChat getChat();
 
-    void removeClient(InetSocketAddress clientAddress);
+    void removeClient(InetSocketAddress clientAddress, IClientConnection connection);
 
     void broadcast(IMessage message, IClientConnection sender) throws InterruptedException;
 

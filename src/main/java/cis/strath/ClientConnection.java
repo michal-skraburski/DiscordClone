@@ -97,7 +97,7 @@ public class ClientConnection implements IClientConnection {
     }
 
     public void disconnect() {
-        this.clientManager.removeClient(clientAddress);
+        this.clientManager.removeClient(clientAddress, this);
         try {
             inputStream.close();
         } catch (Exception e) {
