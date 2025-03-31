@@ -51,7 +51,7 @@ public class Server implements IServer {
     public void startServer() {
         try {
 		// port 0, bind to any available port
-		// backlog 0, sets it to default: 50
+            // backlog 0, sets it to default: 50
             // Fetch the machines ip address
             serverSocket = new ServerSocket(port, 0, getLocalAddress());
             LOGGER.info("Server started on {}", serverSocket.getLocalSocketAddress());
@@ -81,7 +81,7 @@ public class Server implements IServer {
     }
 
     public static void main(String[] args) {
-        IServer server = new Server(port);
+        IServer server = new Server();
         server.startServer();
     }
 }
