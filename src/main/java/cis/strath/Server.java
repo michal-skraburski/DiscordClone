@@ -50,8 +50,11 @@ public class Server implements IServer {
     @Override
     public void startServer() {
         try {
-            serverSocket = new ServerSocket(port);
-            LOGGER.info("Server started on port " + port);
+		// port 0, bind to any available port
+		// backlog 0, sets it to default: 50
+		// Fetch the machines ip address
+            serverSocket = new ServerSocket(0, 0, getLocalAddress());
+            LOGGER.info("Server started on {}", serverSocket.getLocalSocketAddress());
 
             while (running) {
                 Socket clientSocket = serverSocket.accept();

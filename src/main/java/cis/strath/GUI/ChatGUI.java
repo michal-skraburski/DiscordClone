@@ -57,11 +57,25 @@ public class ChatGUI extends Application {
 
     private static final java.util.concurrent.ConcurrentHashMap<FileMessage, Node> previewCache = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static final InetSocketAddress SOCKET_ADDRESS = new InetSocketAddress("localhost", 12345);
+    private static InetSocketAddress SOCKET_ADDRESS;
     private static final Logger LOGGER = LogManager.getLogger(ChatGUI.class);
 
     @Override
     public void start(Stage primaryStage) {
+
+        TextInputDialog ipDialog = new TextInputDialog("192.168.0.");
+        String ipAddr;
+        while (true) {
+            ipDialog.setTitle("Server IP Address");
+            ipDialog.setHeaderText("Enter the IP address of the server:");
+            Optional<String> ipRes = ipDialog.showAndWait();
+            ipAddr = ipRes.orElseThrow();
+            if (isValidIpWithPort(ipAddr)) {
+                break;
+            }
+        }
+        SOCKET_ADDRESS = parseAddress(ipAddr);
+
         // Generate a default name
         String defaultName = "Anonymous" + ((int) (Math.random() * 1000));
         TextInputDialog nameDialog = new TextInputDialog(defaultName);
@@ -262,6 +276,23 @@ public class ChatGUI extends Application {
 
         primaryStage.show();
 
+    }
+
+    private boolean isValidIpWithPort(String input) {
+        String regex = "^((25[0-5]|2[0-4][0-9]|[0-1]?[0-9][0-9]?)\\.){3}" +
+                "(25[0-5]|2[0-4][0-9]|[0-1]?[0-9][0-9]?):" +
+                "(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4})$";
+        return input.matches(regex);
+    }
+
+    private InetSocketAddress parseAddress(String validAddr) {
+        // Split into IP and port
+        String[] parts = validAddr.split(":");
+        String ip = parts[0];
+        int port = Integer.parseInt(parts[1]);
+
+        // Create and return InetSocketAddress
+        return new InetSocketAddress(ip, port);
     }
 
     private ChannelMessage.Type validateChannelType(String type) {
