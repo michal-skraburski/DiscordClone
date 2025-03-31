@@ -22,11 +22,10 @@ import org.apache.logging.log4j.Logger;
 public class VideoChannel extends MultiChannel {
     private final static Logger LOGGER = LogManager.getLogger(VideoChannel.class);
     private final LinkedBlockingQueue<byte[]> frameQueue = new LinkedBlockingQueue<>(5);
-    private final CameraCapture cameraCapture = new CameraCapture();
+    private final CameraCapture cameraCapture;
     private final Thread cameraThread;
     private final Thread frameReceiver;
     private final VideoSink sink;
-    private final VideoSink localPlayback;
     private boolean running = true;
 
     static {
@@ -36,7 +35,7 @@ public class VideoChannel extends MultiChannel {
     public VideoChannel(String id, VideoSink sink, VideoSink localPlayback) {
         super(id);
         this.sink = sink;
-        this.localPlayback = localPlayback;
+        this.cameraCapture = new CameraCapture(localPlayback);
         cameraCapture.onFrameCaptured(this::sendVideoData);
         cameraThread = new Thread(cameraCapture);
         frameReceiver = new Thread(this::receiveFrames);
