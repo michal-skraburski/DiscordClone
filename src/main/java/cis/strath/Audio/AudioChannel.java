@@ -44,7 +44,7 @@ public class AudioChannel extends MultiChannel {
                 byte[] data;
                 try {
                     data = audioQueue.poll(10, TimeUnit.MILLISECONDS);
-                    //LOGGER.warn("Size: {}", audioQueue.size());
+                    // LOGGER.warn("Size: {}", audioQueue.size());
                     if (data != null) {
                         sink.playAudio(data);
                     } else {
@@ -87,7 +87,7 @@ public class AudioChannel extends MultiChannel {
     }
 
     public void sendAudioData(byte[] data) {
-        this.sendAudioData(data);
+        this.broadcast(data);
     }
 
     /**
