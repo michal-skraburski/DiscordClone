@@ -19,6 +19,7 @@ public class CameraCapture implements Runnable {
     private final static Logger LOGGER = LogManager.getLogger(CameraCapture.class);
     private final VideoCapture capture = new VideoCapture(0);
     private volatile boolean running = true;
+    private VideoSink localPlayback;
     private Consumer<byte[]> onFrame;
     private int byteSizePerFrame;
 
@@ -26,7 +27,8 @@ public class CameraCapture implements Runnable {
         return byteSizePerFrame;
     }
 
-    public CameraCapture() {
+    public CameraCapture(VideoSink localPlayback) {
+        this.localPlayback = localPlayback;
         capture.open(0);
 
         Mat frame = new Mat();
@@ -94,6 +96,7 @@ public class CameraCapture implements Runnable {
                 Imgcodecs.imencode(".jpg", frame, buffer);
                 byte[] data = buffer.toArray();
 
+                localPlayback.showFrame(data);
                 sendFrame(data);
 
                 try {

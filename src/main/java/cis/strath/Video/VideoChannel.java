@@ -26,23 +26,20 @@ public class VideoChannel extends MultiChannel {
     private final Thread cameraThread;
     private final Thread frameReceiver;
     private final VideoSink sink;
+    private final VideoSink localPlayback;
     private boolean running = true;
 
     static {
         org.bytedeco.javacpp.Loader.load(org.bytedeco.opencv.opencv_java.class);
     }
 
-    public VideoChannel(String id, VideoSink sink) {
+    public VideoChannel(String id, VideoSink sink, VideoSink localPlayback) {
         super(id);
         this.sink = sink;
+        this.localPlayback = localPlayback;
         cameraCapture.onFrameCaptured(this::sendVideoData);
         cameraThread = new Thread(cameraCapture);
         frameReceiver = new Thread(this::receiveFrames);
-    }
-
-    public VideoChannel(String id, VideoSink sink, List<ClientState> clients) {
-        this(id, sink);
-        extendChannelList(clients);
     }
 
     public void sendVideoData(byte[] data) {

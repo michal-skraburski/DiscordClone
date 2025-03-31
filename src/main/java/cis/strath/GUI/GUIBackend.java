@@ -171,12 +171,13 @@ public class GUIBackend implements IClient {
             ImageView remoteView = new ImageView();
             videoStage = new Stage(); // Need this here so we can call it in the "on" method
             VideoSink videoSink = new VideoSink(remoteView);
+            VideoSink localPlayback = new VideoSink(localView);
             VBox vbox = new VBox(
                     new Label("Local Feed:"), localView,
                     new Label("Remote Feed:"), remoteView);
             videoStage.setScene(new Scene(vbox, 700, 600));
             videoStage.setTitle("Video Chat");
-            videoPlayer = new VideoChannel(id, videoSink);
+            videoPlayer = new VideoChannel(id, videoSink, localPlayback);
             clientState = new ClientState(identity, videoPlayer.getAddress());
         }
         waitingForResponse.on((IMessage msg) -> {
