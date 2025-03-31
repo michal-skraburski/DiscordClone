@@ -8,27 +8,28 @@ import java.util.LinkedList;
 
 import cis.strath.Common.Message;
 import cis.strath.Interface.IChat;
+import cis.strath.Interface.IMessage;
 
 public class BrokenChat implements IChat {
-    private LinkedList<Message> messages;
+    private LinkedList<IMessage> messages;
 
     public BrokenChat() {
         messages = new LinkedList<>();
     }
 
     @Override
-    public void addMessage(Message message) throws InterruptedException {
+    public void addMessage(IMessage message) throws InterruptedException {
         Thread.sleep(10);
         messages.add(message);
     }
 
     @Override
-    public Message getMessage() throws InterruptedException {
+    public IMessage getMessage() throws InterruptedException {
         Thread.sleep(10);
         return messages.poll();
     }
 
-    public List<Message> getChatHistory() {
+    public List<IMessage> getChatHistory() {
         return Arrays.asList(messages.toArray(new Message[0]));
     }
 
@@ -39,7 +40,7 @@ public class BrokenChat implements IChat {
 
     @Override
     public void displayMessages() {
-        for (Message message : messages) {
+        for (IMessage message : messages) {
             System.out.println(message);
         }
     }

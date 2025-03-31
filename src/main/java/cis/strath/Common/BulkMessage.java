@@ -6,7 +6,7 @@ import java.util.List;
 
 import cis.strath.Interface.IMessage;
 
-public record BulkMessage(List<Message> messages) implements Serializable, IMessage {
+public record BulkMessage(List<IMessage> messages) implements Serializable, IMessage {
 
     @Override
     public String username() {

@@ -12,24 +12,24 @@ import cis.strath.Interface.IMessage;
 public class Chat implements IChat {
 
     // uses our own concurrentLinkedQueue
-    private ConcurrentChatQueue<Message> messages;
+    private ConcurrentChatQueue<IMessage> messages;
 
     public Chat() {
         messages = new ConcurrentChatQueue<>();
     }
 
     @Override
-    public void addMessage(Message message) throws InterruptedException {
+    public void addMessage(IMessage message) throws InterruptedException {
         messages.add(message);
     }
 
     @Override
-    public Message getMessage() throws InterruptedException {
+    public IMessage getMessage() throws InterruptedException {
         return messages.poll();
     }
 
-    public List<Message> getChatHistory() {
-        List<Message> chatHistory = new ArrayList<>();
+    public List<IMessage> getChatHistory() {
+        List<IMessage> chatHistory = new ArrayList<>();
         while (!messages.isEmpty()) {
             chatHistory.add(messages.poll());
         }
@@ -44,8 +44,8 @@ public class Chat implements IChat {
     @Override
     public void displayMessages() {
 
-        List<Message> chatHistory = getChatHistory();
-        for (Message message : chatHistory) {
+        List<IMessage> chatHistory = getChatHistory();
+        for (IMessage message : chatHistory) {
             System.out.println(message);
         }
     }
