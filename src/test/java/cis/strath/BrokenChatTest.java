@@ -2,6 +2,9 @@ package cis.strath;
 
 import cis.strath.Common.Message;
 import cis.strath.Interface.IChat;
+
+import org.junit.Test;
+
 import cis.strath.Common.Identity;
 
 // test file for to demo "chat" and "broken chat" classes. showing why "chat" would be bad without thread safety
@@ -12,15 +15,16 @@ public class BrokenChatTest {
     private static int messageCounter = 0;
     private static final Object lock = new Object();
 
-    public static void main(String[] args) {
-//        IChat chat = new BrokenChat();                   // test the brokenChat class
-         IChat chat = new Chat();                        // test the Chat class
+    @Test
+    public void BadChatTest() {
+        // IChat chat = new BrokenChat(); // test the brokenChat class
+        IChat chat = new Chat(); // test the Chat class
 
         // store writer and reader threads in an array
         Thread[] writers = new Thread[numOfThreads];
         Thread[] readers = new Thread[numOfThreads];
         // switch to stop reader threads
-        final boolean[] running = {true};
+        final boolean[] running = { true };
 
         // make writer and reader threads
         for (int i = 0; i < numOfThreads; i++) {
@@ -58,11 +62,14 @@ public class BrokenChatTest {
             });
         }
 
-        for (Thread thread : writers) thread.start();
-        for (Thread thread : readers) thread.start();
+        for (Thread thread : writers)
+            thread.start();
+        for (Thread thread : readers)
+            thread.start();
 
         try {
-            for (Thread t : writers) t.join();
+            for (Thread t : writers)
+                t.join();
             Thread.sleep(1000);
             running[0] = false;
 
@@ -78,6 +85,7 @@ public class BrokenChatTest {
             System.out.println("messages left in queue: " + messagesInQueue);
             System.out.println("messages lost: " + messagesLost);
 
-        } catch (InterruptedException e) { }
+        } catch (InterruptedException e) {
+        }
     }
 }
