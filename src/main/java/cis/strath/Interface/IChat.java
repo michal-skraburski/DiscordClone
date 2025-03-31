@@ -5,9 +5,9 @@ import java.util.List;
 import cis.strath.Common.Message;
 
 public interface IChat {
-    void addMessage(IMessage message) throws InterruptedException;
+    void addMessage(Message message) throws InterruptedException;
 
-    IMessage getMessage() throws InterruptedException;
+    Message getMessage() throws InterruptedException;
 
     List<Message> getChatHistory();
 

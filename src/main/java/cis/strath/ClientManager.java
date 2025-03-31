@@ -199,7 +199,7 @@ public class ClientManager implements IClientManager {
     public void broadcast(IMessage message, IClientConnection sender) throws InterruptedException {
         if (!(message instanceof SystemMessage)) {
             // Do not add System messages
-            chat.addMessage(message);
+            chat.addMessage((Message) message);
         }
         if (message instanceof ChannelMessage) {
             if (sender != null) {
