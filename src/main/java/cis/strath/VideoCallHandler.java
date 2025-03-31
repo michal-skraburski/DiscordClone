@@ -14,14 +14,12 @@ import org.opencv.core.Mat;
 import org.opencv.core.MatOfByte;
 import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.videoio.VideoCapture;
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
+
+import java.io.*;
 import java.net.ConnectException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.ByteBuffer;
-import java.io.IOException;
 
 public class VideoCallHandler {
 
@@ -33,6 +31,8 @@ public class VideoCallHandler {
     private final int sendPort;
     private final int receivePort;
     private final String remoteHost = "localhost";
+
+    final int MAX_CHUNK_SIZE = 65507;
 
     private VideoCapture capture;
     static {
@@ -133,10 +133,33 @@ public class VideoCallHandler {
                     MatOfByte mob = new MatOfByte();
                     Imgcodecs.imencode(".jpg", frame, mob);
                     byte[] frameBytes = mob.toArray();
-                    // Send the size of the byte array first
-                    os.write(ByteBuffer.allocate(4).putInt(frameBytes.length).array());
-                    os.write(frameBytes);
+
+                    // Split into chunks
+                    int totalChunks = (int) Math.ceil(frameBytes.length / (double) MAX_CHUNK_SIZE);
+
+                    // Send number of chunks
+                    os.write(ByteBuffer.allocate(4).putInt(totalChunks).array());
+
+                    for (int i = 0; i < totalChunks; i++) {
+                        int start = i * MAX_CHUNK_SIZE;
+                        int length = Math.min(MAX_CHUNK_SIZE, frameBytes.length - start);
+                        byte[] chunk = new byte[length];
+                        System.arraycopy(frameBytes, start, chunk, 0, length);
+
+                        System.out.println("Sending chunk " + (i + 1) + "/" + totalChunks + ", size: " + length + " bytes");
+
+                        os.write(ByteBuffer.allocate(4).putInt(length).array());
+                        os.write(chunk);
+                    }
+
+                    System.out.println("Finished sending frame of total size: " + frameBytes.length + " bytes in " + totalChunks + " chunks");
                     os.flush();
+
+//OLD
+//                    // Send the size of the byte array first
+//                    os.write(ByteBuffer.allocate(4).putInt(frameBytes.length).array());
+//                    os.write(frameBytes);
+//                    os.flush();
 
                     // Display the frame on UI
                     Image image = mat2Image(frame);
@@ -183,17 +206,32 @@ public class VideoCallHandler {
                 int r = is.read(lengthBytes);
                 if (r != 4)
                     break;
-                int length = ByteBuffer.wrap(lengthBytes).getInt();
+                int totalChunks = ByteBuffer.wrap(lengthBytes).getInt();
+
+
+                ByteArrayOutputStream fullFrameBuffer = new ByteArrayOutputStream();
+                for (int i = 0; i < totalChunks; i++) {
+                    byte[] length = new byte[4];
+                    if (is.read(length) != 4) break;
+                    int chunkLength = ByteBuffer.wrap(length).getInt();
+
+                    byte[] chunk = new byte[chunkLength];
+                    int offset = 0;
+                    while (offset < chunkLength) {
+                        int count = is.read(chunk, offset, chunkLength - offset);
+                        if (count == -1) break;
+                        offset += count;
+                    }
+
+                    System.out.println("Received chunk " + (i + 1) + "/" + totalChunks + ", size: " + chunkLength + " bytes");
+
+                    fullFrameBuffer.write(chunk);
+                }
 
                 // Read the byte array
-                byte[] frameBytes = new byte[length];
-                int offset = 0;
-                while (offset < length) {
-                    int count = is.read(frameBytes, offset, length - offset);
-                    if (count == -1)
-                        break;
-                    offset += count;
-                }
+                byte[] frameBytes = fullFrameBuffer.toByteArray();
+
+                System.out.println("Reconstructed frame of size: " + frameBytes.length + " bytes");
 
                 // Convert byte array to Mat and display it on UI
                 Mat frame = Imgcodecs.imdecode(new MatOfByte(frameBytes), Imgcodecs.IMREAD_COLOR);
