@@ -33,7 +33,7 @@ public class BadClientManager implements IClientManager {
     }
 
     @Override
-    public void removeClient(InetSocketAddress clientAddress) {
+    public void removeClient(InetSocketAddress clientAddress, IClientConnection client) {
         clients.remove(clientAddress);
         System.out.println("Client removed: " + clientAddress + ". Total clients: " + clients.size());
     }
