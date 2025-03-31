@@ -55,12 +55,21 @@ public class ClientManager implements IClientManager {
         boolean success;
         LOGGER.info("Received channel message from {}", sender.getAddress());
         if (message.getState() != null) {
+
             ClientState state = message.getState();
-            LOGGER.info("Setting client state, {} & {}", state.getIdentity(), state.getUdpAddress());
-            // FIXME: This client is not being managed correctly anymore
-            // ((ClientConnection) sender).setUDPAddress(message.getState().g());
-            // WARN: Assuming Identity is correct. This could cause desync.
-            // ((ClientConnection) sender).setIdentity(message.getState().getIdentity());
+            if (state.getIdentity() == null) {
+                LOGGER.error("Identity cannot be null");
+                throw new RuntimeException("Identity cannot be null");
+            }
+            if (state.getUdpAddress() != null) {
+                ((ClientConnection) sender).setUDPAddress(message.getState().getUdpAddress());
+                // WARN: Assuming Identity is correct. This could cause desync.
+                // ((ClientConnection) sender).setIdentity(message.getState().getIdentity());
+            } else {
+                LOGGER.warn("No UDP address passed in ChannelMessage");
+            }
+            // LOGGER.info("Setting client state, {} & {}", state.getIdentity(),
+            // state.getUdpAddress());
         } else {
             LOGGER.warn("No state passed in ChannelMessage");
         }

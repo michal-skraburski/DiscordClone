@@ -47,11 +47,7 @@ public class VideoChannel extends MultiChannel {
 
     public void sendVideoData(byte[] data) {
         LOGGER.debug("Sending frames");
-        try {
-            socket.send(new DatagramPacket(data, data.length, address));
-        } catch (IOException e) {
-            LOGGER.error("Failed to send video data", e);
-        }
+        broadcast(data);
     }
 
     private static class FrameAssembler {
@@ -72,6 +68,8 @@ public class VideoChannel extends MultiChannel {
             frameAssemblers.entrySet().removeIf(entry -> now - entry.getValue().lastChunkTime > 5000); // 5 second
                                                                                                        // timeout
         }, 1, 1, TimeUnit.MINUTES);
+        this.cameraThread.start();
+        this.frameReceiver.start();
     }
 
     private void receiveFrames() {
@@ -112,7 +110,7 @@ public class VideoChannel extends MultiChannel {
 
                     byte[] completeFrame = frameStream.toByteArray();
                     frameAssemblers.remove(frameId);
-
+                    LOGGER.debug("Frame received: " + frameId);
                     // Process complete frame
                     sink.showFrame(completeFrame);
                 }

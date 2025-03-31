@@ -73,6 +73,7 @@ public class CameraCapture implements Runnable {
                 // Send packet
                 byte[] packetData = chunkStream.toByteArray();
                 onFrame.accept(packetData);
+                LOGGER.debug("Chunk sent: " + frameId + " (" + chunkNum + "/" + totalChunks + ")");
 
             } catch (IOException e) {
                 LOGGER.error("Error sending chunk", e);

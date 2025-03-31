@@ -26,6 +26,10 @@ public abstract class MultiChannel extends Channel {
     }
 
     public void addChannel(ClientState channel) {
+        if (channel.getUdpAddress() == null) {
+            LOGGER.error("Channel {} does not have a UDP address", channel);
+            return;
+        }
         this.channels.add(channel);
     }
 
@@ -34,7 +38,14 @@ public abstract class MultiChannel extends Channel {
     }
 
     public void extendChannelList(List<ClientState> newChannels) {
-        this.channels.addAll(newChannels);
+        for (ClientState channel : newChannels) {
+            if (channel.getUdpAddress() == null) {
+                LOGGER.error("Channel {} does not have a UDP address", channel);
+                continue;
+            }
+
+            channels.add(channel);
+        }
     }
 
     public void broadcast(byte[] message) {
