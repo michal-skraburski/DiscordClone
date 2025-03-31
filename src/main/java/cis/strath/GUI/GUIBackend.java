@@ -324,9 +324,21 @@ public class GUIBackend implements IClient {
                 if (chMsg.getState() == null) {
                     LOGGER.fatal("Got Channel Event JOIN, but no STATE!");
                 }
-                LOGGER.info("Joining audio channel");
-                audioPlayer.addChannel(chMsg.getState());
-                return new SystemMessage("New user joined the channel.");
+                if (chMsg.getType() == ChannelMessage.Type.VOICE) {
+                    LOGGER.info("Joining audio channel");
+                    audioPlayer.addChannel(chMsg.getState());
+                    return new SystemMessage("New user joined the channel.");
+                }
+            }
+            if (videoPlayer != null && videoPlayer.getChannelId() == chMsg.getChannelId()) {
+                if (chMsg.getState() == null) {
+                    LOGGER.fatal("Got Channel Event JOIN, but no STATE!");
+                }
+                if (chMsg.getType() == ChannelMessage.Type.VIDEO) {
+                    LOGGER.info("Joining video channel");
+                    videoPlayer.addChannel(chMsg.getState());
+                    return new SystemMessage("New user joined the channel.");
+                }
             }
         }
         if (event == ChannelMessage.Event.LEAVE) {
@@ -334,9 +346,21 @@ public class GUIBackend implements IClient {
                 if (chMsg.getState() == null) {
                     LOGGER.fatal("Got Channel Event LEAVE, but no STATE!");
                 }
-                LOGGER.info("Leaving audio channel");
-                audioPlayer.removeChannel(chMsg.getState());
-                return new SystemMessage("User left the channel. ");
+                if (chMsg.getType() == ChannelMessage.Type.VOICE) {
+                    LOGGER.info("Leaving audio channel");
+                    audioPlayer.removeChannel(chMsg.getState());
+                    return new SystemMessage("User left the channel. ");
+                }
+            }
+            if (videoPlayer != null && videoPlayer.getChannelId() == chMsg.getChannelId()) {
+                if (chMsg.getState() == null) {
+                    LOGGER.fatal("Got Channel Event LEAVE, but no STATE!");
+                }
+                if (chMsg.getType() == ChannelMessage.Type.VIDEO) {
+                    LOGGER.info("Leaving video channel");
+                    videoPlayer.removeChannel(chMsg.getState());
+                    return new SystemMessage("User left the channel. ");
+                }
             }
         }
         return null;
