@@ -66,6 +66,7 @@ public class GUIBackend implements IClient {
     private Thread messageListenerThread;
     private WhiteboardState whiteboard;
     private MessageAwaitManager waitingForResponse;
+    private Stage videoStage;
 
     public GUIBackend(InetSocketAddress address, Identity identity) throws IOException {
         this.SERVER_ADDRESS = address.getHostString();
@@ -157,9 +158,27 @@ public class GUIBackend implements IClient {
         if (waitingForResponse == null) {
             throw new IOException("No message manager found");
         }
-        audioPlayer = new AudioChannel(id);
-        LOGGER.info("Created audio player");
+        // LOGGER.info("Created audio player");
 
+        ClientState clientState = null;
+        videoStage = null;
+        if (requestingType == ChannelMessage.Type.VOICE) {
+
+            audioPlayer = new AudioChannel(id);
+            clientState = new ClientState(identity, audioPlayer.getAddress());
+        } else if (requestingType == ChannelMessage.Type.VIDEO) {
+            ImageView localView = new ImageView();
+            ImageView remoteView = new ImageView();
+            videoStage = new Stage(); // Need this here so we can call it in the "on" method
+            VideoSink videoSink = new VideoSink(remoteView);
+            VBox vbox = new VBox(
+                    new Label("Local Feed:"), localView,
+                    new Label("Remote Feed:"), remoteView);
+            videoStage.setScene(new Scene(vbox, 700, 600));
+            videoStage.setTitle("Video Chat");
+            videoPlayer = new VideoChannel(id, videoSink);
+            clientState = new ClientState(identity, videoPlayer.getAddress());
+        }
         waitingForResponse.on((IMessage msg) -> {
             if (msg instanceof ChannelMessage chMsg) {
                 // WARN: A wild assumption is made here. Server will send a list of ClientStates
@@ -190,35 +209,21 @@ public class GUIBackend implements IClient {
                 return;
             }
 
-            audioPlayer.extendChannelList(chMsg.getClientStates());
-            new Thread(audioPlayer).start();
-
-            if (requestingType == Type.VIDEO) {
+            if (requestingType == ChannelMessage.Type.VIDEO) {
                 Platform.runLater(() -> {
-                    ImageView localView = new ImageView();
-                    ImageView remoteView = new ImageView();
-                    VideoSink videoSink = new VideoSink(remoteView);
-
-                    VBox vbox = new VBox(
-                            new Label("Local Feed:"), localView,
-                            new Label("Remote Feed:"), remoteView
-                    );
-                    Stage videoStage = new Stage();
-                    videoStage.setScene(new Scene(vbox, 700, 600));
-                    videoStage.setTitle("Video Chat");
+                    if (videoStage == null) {
+                        LOGGER.error("Video stage is null");
+                        return;
+                    }
                     videoStage.show();
-
-                    int videoPort = audioPlayer.getAddress().getPort() + 1;
-                    System.out.println("VIDEO PORT: " + videoPort);
-                    videoPlayer = new VideoChannel(id, videoSink, videoPort);
                     videoPlayer.extendChannelList(chMsg.getClientStates());
                     new Thread(videoPlayer).start();
                 });
+            } else if (requestingType == ChannelMessage.Type.VOICE) {
+                audioPlayer.extendChannelList(chMsg.getClientStates());
+                new Thread(audioPlayer).start();
             }
         });
-
-        ClientState clientState = new ClientState(identity, audioPlayer.getAddress(), videoPlayer.getAddress());
-
         LOGGER.info("Sending JOIN request to server");
         sendMessage(new ChannelMessage(ChannelMessage.Event.JOIN, requestingType, id, clientState));
 

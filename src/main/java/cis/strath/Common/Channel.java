@@ -29,14 +29,6 @@ public abstract class Channel implements Runnable {
         }
     }
 
-    public Channel(int port) {
-        try {
-            this.socket = new DatagramSocket(port);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to create socket", e);
-        }
-    }
-
     @Override
     public abstract void run();
 

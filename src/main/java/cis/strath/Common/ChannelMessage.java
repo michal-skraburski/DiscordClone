@@ -41,19 +41,19 @@ public class ChannelMessage extends SystemMessage {
         return (ChannelMessage.Event) content;
     }
 
-//    public List<InetSocketAddress> getSocketAddresses() {
-//        if (getEvent() == Event.CREATE) {
-//            return clientStates.stream().map(ClientState::getUdpAddress).toList();
-//        } else {
-//            // Do not pass socketAddresses if the event is not CREATE
-//            // Keep the sockets in sync.
-//            return null;
-//        }
-//    }
-//
-//    public InetSocketAddress getAddress() {
-//        return state.getUdpAddress();
-//    }
+    // public List<InetSocketAddress> getSocketAddresses() {
+    // if (getEvent() == Event.CREATE) {
+    // return clientStates.stream().map(ClientState::getUdpAddress).toList();
+    // } else {
+    // // Do not pass socketAddresses if the event is not CREATE
+    // // Keep the sockets in sync.
+    // return null;
+    // }
+    // }
+    //
+    // public InetSocketAddress getAddress() {
+    // return state.getUdpAddress();
+    // }
 
     public String getChannelId() {
         return channelId;

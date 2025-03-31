@@ -1,6 +1,5 @@
 package cis.strath.Common;
 
-import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -20,20 +19,8 @@ public abstract class MultiChannel extends Channel {
         this.channels = new CopyOnWriteArrayList<>();
     }
 
-    public MultiChannel(String id, int port) {
-        super(port);
-        this.id = id;
-        this.channels = new CopyOnWriteArrayList<>();
-    }
-
     public MultiChannel(String id, List<ClientState> newChannels) {
         super();
-        this.id = id;
-        this.channels = new CopyOnWriteArrayList<ClientState>(channels);
-    }
-
-    public MultiChannel(String id, List<ClientState> newChannels, int port) {
-        super(port);
         this.id = id;
         this.channels = new CopyOnWriteArrayList<ClientState>(channels);
     }
@@ -50,28 +37,16 @@ public abstract class MultiChannel extends Channel {
         this.channels.addAll(newChannels);
     }
 
-//    public void broadcast(byte[] message) {
-//        int clientCount = 0;
-//        for (ClientState channel : channels) {
-//            LOGGER.fatal("Sending message to channel {}, {}", channel.getUdpAddress(), clientCount);
-//            clientCount++;
-//            try {
-//                this.sendMessage(message, channel.getUdpAddress());
-//            } catch (Exception e) {
-//                LOGGER.error("Failed to send message to channel {}", channel, e);
-//            }
-//        }
-//    }
-
-    public void sendAudioData(byte[] data) throws IOException {
+    public void broadcast(byte[] message) {
+        int clientCount = 0;
         for (ClientState channel : channels) {
-            this.sendMessage(data, channel.getAudioAddress());
-        }
-    }
-
-    public void sendVideoData(byte[] data) throws IOException {
-        for (ClientState channel : channels) {
-            this.sendMessage(data, channel.getVideoAddress());
+            LOGGER.fatal("Sending message to channel {}, {}", channel.getUdpAddress(), clientCount);
+            clientCount++;
+            try {
+                this.sendMessage(message, channel.getUdpAddress());
+            } catch (Exception e) {
+                LOGGER.error("Failed to send message to channel {}", channel, e);
+            }
         }
     }
 
