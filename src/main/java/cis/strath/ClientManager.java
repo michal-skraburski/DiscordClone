@@ -107,10 +107,6 @@ public class ClientManager implements IClientManager {
                     sender.sendMessage(
                             new ChannelMessage(Event.JOIN, type, chId, channelServer.getClients(chId)));
                     channelServer.addClientToChannel(chId, sender);
-                    broadcast(
-                            new ChannelMessage(Event.JOIN, type, chId,
-                                    ((ClientConnection) sender).getClientState()),
-                            null);
                     break;
                 case LEAVE:
                     chId = message.getChannelId();
@@ -124,10 +120,6 @@ public class ClientManager implements IClientManager {
                     if (success) {
                         sender.sendMessage(
                                 new ChannelMessage(Event.LEAVE, type, chId));
-                        broadcast(
-                                new ChannelMessage(Event.LEAVE, type, chId,
-                                        ((ClientConnection) sender).getClientState()),
-                                null);
 
                     } else {
                         sender.sendMessage(new ChannelMessage(Event.FAILURE, type));
