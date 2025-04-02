@@ -72,6 +72,8 @@ public class ClientConnection implements IClientConnection {
             LOGGER.info("Client connected {}, from {}", identity.username(), clientAddress);
             List<IMessage> chatHistory = clientManager.getChat().getChatHistory();
 
+            clientManager.getChat().displayMessages();
+
             sendMessage(new SystemMessage("Welcome to the server. " + identity.username() + "!"));
             sendMessage(new BulkMessage(chatHistory));
             clientManager.broadcast(new SystemMessage("New user joined the channel: " + identity.username()), this);

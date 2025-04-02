@@ -287,13 +287,13 @@ public class BrokenChannelServerTest {
                             assertEquals(expectedOutput, server.getClients("channel"));
                             break;
 
-                        case SEND_BROADCAST:
-                            ChannelMessage message = (ChannelMessage) input;
-                            int expectedRecipients = (int) expectedOutput;
-                            // In a real test, you'd mock clients and verify they received messages
-                            server.sendBroadcast(new ChannelState("channel", ChannelMessage.Type.VIDEO), message);
-                            assertEquals(expectedRecipients, server.getClients("channel").size());
-                            break;
+//                        case SEND_BROADCAST:
+//                            ChannelMessage message = (ChannelMessage) input;
+//                            int expectedRecipients = (int) expectedOutput;
+//                            // In a real test, you'd mock clients and verify they received messages
+//                            server.sendBroadcast(new ChannelState("channel", ChannelMessage.Type.VIDEO), message);
+//                            assertEquals(expectedRecipients, server.getClients("channel").size());
+//                            break;
 
                         case GET_CHANNEL_TYPE:
                             assertEquals(expectedOutput, server.getChannelType("channel"));

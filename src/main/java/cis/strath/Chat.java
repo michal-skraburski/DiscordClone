@@ -29,11 +29,12 @@ public class Chat implements IChat {
     }
 
     public List<IMessage> getChatHistory() {
-        List<IMessage> chatHistory = new ArrayList<>();
-        while (!messages.isEmpty()) {
-            chatHistory.add(messages.poll());
-        }
-        return chatHistory;
+        return messages.getChat();
+//        List<IMessage> chatHistory = new ArrayList<>();
+//        while (!messages.isEmpty()) {
+//            chatHistory.add(messages.poll());
+//        }
+//        return chatHistory;
     }
 
     @Override

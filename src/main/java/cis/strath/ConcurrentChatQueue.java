@@ -1,5 +1,6 @@
 package cis.strath;
 
+import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class ConcurrentChatQueue<T> {
@@ -59,6 +60,19 @@ public class ConcurrentChatQueue<T> {
                 }
             }
         }
+    }
+
+    public ArrayList<T> getChat()
+    {
+        ArrayList<T> chat = new ArrayList<>();
+        Node<T> current = head.get();
+        while (current != null)
+        {
+            chat.add(current.value);
+            current = current.next.get();
+        }
+
+        return chat;
     }
 
     public int size() {

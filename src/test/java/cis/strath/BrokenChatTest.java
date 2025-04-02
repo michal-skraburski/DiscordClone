@@ -18,8 +18,8 @@ public class BrokenChatTest {
 
     @Test
     public void BadChatTest() {
-        // IChat chat = new BrokenChat(); // test the brokenChat class
-        IChat chat = new Chat(); // test the Chat class
+        IChat chat = new BrokenChat(); // test the brokenChat class
+        //IChat chat = new Chat(); // test the Chat class
 
         // store writer and reader threads in an array
         Thread[] writers = new Thread[numOfThreads];
@@ -88,5 +88,12 @@ public class BrokenChatTest {
 
         } catch (InterruptedException e) {
         }
+    }
+    @Test
+    public void test() throws InterruptedException {
+        IChat chat = new Chat();
+        Message msg = new Message(null, "Hello");
+        chat.addMessage(msg);
+        System.out.println(chat.getMessage());
     }
 }
