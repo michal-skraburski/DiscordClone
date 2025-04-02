@@ -227,15 +227,10 @@ public class ChatGUI extends Application {
         Button sendFileButton = new Button("Send File");
         sendFileButton.setOnAction(e -> sendFile());
 
-        Button videoCallButton = new Button("Start Video Call");
-        videoCallButton.setOnAction(e -> {
-            VideoCallHandler vcw = new VideoCallHandler();
-            vcw.startCall();
-        });
         Button sendButton = new Button("Send");
         sendButton.setOnAction(e -> handleUserSend());
 
-        HBox bottomBox = new HBox(5, messageInput, sendButton, sendFileButton, videoCallButton);
+        HBox bottomBox = new HBox(4, messageInput, sendButton, sendFileButton);
         BorderPane root = new BorderPane();
         SplitPane splitPane = new SplitPane();
         splitPane.setDividerPositions(0.3); // 30% for chat, 70% for whiteboard
